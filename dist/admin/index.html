@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Admin | Dentocare Dental Clinic</title>
+<meta name="claude:search" content="Internal admin dashboard for Dentocare Dental Clinic, visible only to the signed-in site owner. Lists appointment requests submitted through the public site's forms with a status dropdown, and lets the clinic write, edit and unpublish blog posts that then appear on the public Blog page, without touching any code.">
+<meta name="description" content="Dentocare internal admin dashboard.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../images/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body{background:var(--bg-soft);}
+  .admin-shell{max-width:1000px;margin:0 auto;padding:28px 20px 80px;}
+  .admin-header{display:flex;align-items:center;gap:14px;margin-bottom:26px;}
+  .admin-header img{width:44px;height:44px;border-radius:8px;}
+  .admin-header h1{margin:0;font-size:1.3rem;}
+  .admin-header p{margin:0;font-size:.82rem;color:var(--ink-500);}
+  .admin-tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid #f1e3ea;}
+  .admin-tab{padding:10px 18px;font-weight:700;font-size:.9rem;color:var(--ink-500);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;}
+  .admin-tab.active{color:var(--teal-700);border-color:var(--pink-600);}
+  .admin-panel{display:none;}
+  .admin-panel.active{display:block;}
+  .booking-row{background:#fff;border:1px solid #f1e3ea;border-radius:var(--radius-md);padding:18px 20px;margin-bottom:14px;}
+  .booking-row-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .booking-meta{font-size:.78rem;color:var(--ink-500);}
+  .booking-fields{font-size:.9rem;}
+  .booking-fields div{margin-bottom:3px;}
+  .booking-fields b{color:var(--teal-900);}
+  .status-select{padding:6px 10px;border-radius:999px;border:1.5px solid #e3d6de;font-size:.8rem;font-weight:700;}
+  .post-row{background:#fff;border:1px solid #f1e3ea;border-radius:var(--radius-md);padding:16px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;}
+  .post-row h4{margin:0 0 4px;}
+  .post-actions{display:flex;gap:8px;}
+  .admin-empty{color:var(--ink-500);font-size:.9rem;padding:20px;text-align:center;background:#fff;border-radius:var(--radius-md);border:1px dashed #e3d6de;}
+  .status-msg{padding:14px 18px;border-radius:var(--radius-sm);font-size:.9rem;margin-bottom:18px;}
+  .status-msg.info{background:var(--teal-100);color:var(--teal-900);}
+  .status-msg.warn{background:var(--pink-100);color:var(--pink-600);}
+</style>
+</head>
+<body>
+<div class="admin-shell">
+  <div class="admin-header">
+    <img src="../images/logo.webp" alt="Dentocare logo">
+    <div>
+      <h1>Dentocare &mdash; Clinic Admin</h1>
+      <p>Internal dashboard &middot; visible only to the signed-in owner of this page</p>
+    </div>
+  </div>
+
+  <div id="checkingMsg" class="status-msg info">Checking your access&hellip;</div>
+  <div id="deniedMsg" class="status-msg warn" style="display:none;">
+    This admin area is only visible to the clinic account that owns this page. If you are the clinic owner, make sure you are signed in to Claude with that account. Patients should use the public <a href="../book-appointment/">Book Appointment</a> page instead.
+  </div>
+  <div id="noDbMsg" class="status-msg warn" style="display:none;">
+    This dashboard could not reach the shared database from your browser right now. Try reloading the page. (Note: this log only ever records bookings submitted by someone signed in as the clinic owner or an invited editor &mdash; it does not capture every anonymous visitor to the public site. WhatsApp remains the real-time channel for patient enquiries.)
+  </div>
+
+  <div id="adminContent" style="display:none;">
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="bookings" type="button">Appointment Log</button>
+      <button class="admin-tab" data-tab="blog" type="button">Blog Posts</button>
+    </div>
+
+    <div class="admin-panel active" id="panel-bookings">
+      <p class="footer-note" style="color:var(--ink-500);margin-bottom:16px;">
+        This logs bookings submitted while signed in as the clinic owner or an invited editor (e.g. while testing the form, or by a staff member you add as an editor). It is a team log, not the public intake &mdash; every visitor's request is sent live to the clinic over WhatsApp regardless of this log.
+      </p>
+      <div id="bookingsList"><div class="admin-empty">Loading&hellip;</div></div>
+    </div>
+
+    <div class="admin-panel" id="panel-blog">
+      <div class="form-card" style="margin-bottom:28px;">
+        <h3 id="blogFormTitle">Write a New Post</h3>
+        <div class="field"><label for="postTitle">Title</label><input id="postTitle" type="text" placeholder="e.g. Braces Lagwane ki Sahi Umar Kya Hai?"></div>
+        <div class="field"><label for="postSlug">URL slug (letters, numbers, hyphens only)</label><input id="postSlug" type="text" placeholder="auto-generated from title"></div>
+        <div class="field"><label for="postExcerpt">Short excerpt (shown on the Blog list page)</label><textarea id="postExcerpt" rows="2"></textarea></div>
+        <div class="field"><label for="postBody">Full article (leave a blank line between paragraphs)</label><textarea id="postBody" rows="8"></textarea></div>
+        <div class="field"><label for="postStatus">Status</label>
+          <select id="postStatus">
+            <option value="published">Published (visible on the public Blog page)</option>
+            <option value="draft">Draft (hidden from the public)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" id="savePostBtn" type="button"><i class="fa-solid fa-floppy-disk"></i> Save Post</button>
+          <button class="btn btn-outline" id="cancelEditBtn" type="button" style="display:none;">Cancel edit</button>
+        </div>
+        <p id="postSaveMsg" class="footer-note" style="color:var(--teal-700);margin-top:10px;"></p>
+      </div>
+      <h3>Existing Posts</h3>
+      <div id="postsList"><div class="admin-empty">Loading&hellip;</div></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+(function(){
+  "use strict";
+
+  function escapeForLog(s){ return String(s == null ? "" : s); }
+
+  function slugify(s){
+    return String(s).toLowerCase().trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 80);
+  }
+
+  document.querySelectorAll(".admin-tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll(".admin-tab").forEach(function(t){ t.classList.remove("active"); });
+      document.querySelectorAll(".admin-panel").forEach(function(p){ p.classList.remove("active"); });
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  async function init(){
+    if (!window.claude || !window.claude.use) {
+      document.getElementById("checkingMsg").style.display = "none";
+      document.getElementById("deniedMsg").style.display = "block";
+      return;
+    }
+    var user, db;
+    try {
+      user = await window.claude.use("user");
+      db = await window.claude.use("db");
+    } catch (e) { /* fall through to null handling below */ }
+
+    var isOwner = false;
+    try { isOwner = !!(user && await user.isOwner()); } catch (e) { isOwner = false; }
+
+    document.getElementById("checkingMsg").style.display = "none";
+
+    if (!isOwner) {
+      document.getElementById("deniedMsg").style.display = "block";
+      return;
+    }
+    if (!db) {
+      document.getElementById("noDbMsg").style.display = "block";
+      return;
+    }
+
+    document.getElementById("adminContent").style.display = "block";
+    loadBookings(db);
+    loadPosts(db);
+    wireBlogForm(db);
+  }
+
+  function formatWhen(iso){
+    try { return new Date(iso).toLocaleString("en-IN", {dateStyle:"medium", timeStyle:"short"}); }
+    catch(e){ return iso || ""; }
+  }
+
+  function loadBookings(db){
+    var list = document.getElementById("bookingsList");
+    db.collection("bookings").orderBy("submittedAt", "desc").limit(100).get().then(function(snap){
+      list.innerHTML = "";
+      if (!snap.docs.length) {
+        list.innerHTML = '<div class="admin-empty">No bookings logged yet. Submissions made while signed in as the owner or an editor will appear here.</div>';
+        return;
+      }
+      snap.docs.forEach(function(doc){
+        var b = doc.data();
+        var row = document.createElement("div");
+        row.className = "booking-row";
+
+        var top = document.createElement("div");
+        top.className = "booking-row-top";
+        var meta = document.createElement("div");
+        meta.className = "booking-meta";
+        meta.textContent = formatWhen(b.submittedAt) + "  \u00b7  from " + (b.form || "site") + "  \u00b7  " + (b.page || "");
+        var select = document.createElement("select");
+        select.className = "status-select";
+        ["new", "contacted", "done"].forEach(function(s){
+          var opt = document.createElement("option");
+          opt.value = s; opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+          if ((b.status || "new") === s) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener("change", function(){
+          db.doc("bookings/" + doc.id).update({ status: select.value }).catch(function(){});
+        });
+        top.appendChild(meta);
+        top.appendChild(select);
+
+        var fieldsWrap = document.createElement("div");
+        fieldsWrap.className = "booking-fields";
+        var fields = b.fields || {};
+        Object.keys(fields).forEach(function(k){
+          var d = document.createElement("div");
+          var bEl = document.createElement("b");
+          bEl.textContent = k + ": ";
+          d.appendChild(bEl);
+          d.appendChild(document.createTextNode(fields[k]));
+          fieldsWrap.appendChild(d);
+        });
+
+        row.appendChild(top);
+        row.appendChild(fieldsWrap);
+        list.appendChild(row);
+      });
+    }).catch(function(){
+      list.innerHTML = '<div class="admin-empty">Could not load bookings right now.</div>';
+    });
+  }
+
+  var editingId = null;
+
+  function wireBlogForm(db){
+    document.getElementById("postSlug").addEventListener("input", function(){ this.dataset.manual = "1"; });
+    document.getElementById("postTitle").addEventListener("input", function(){
+      var slugEl = document.getElementById("postSlug");
+      if (!slugEl.dataset.manual) slugEl.value = slugify(this.value);
+    });
+    document.getElementById("cancelEditBtn").addEventListener("click", function(){ resetForm(); });
+
+    document.getElementById("savePostBtn").addEventListener("click", function(){
+      var title = document.getElementById("postTitle").value.trim();
+      var slug = slugify(document.getElementById("postSlug").value || title);
+      var excerpt = document.getElementById("postExcerpt").value.trim();
+      var body = document.getElementById("postBody").value.trim();
+      var status = document.getElementById("postStatus").value;
+      var msg = document.getElementById("postSaveMsg");
+      if (!title || !slug || !body) {
+        msg.textContent = "Please fill in at least a title and the article body.";
+        return;
+      }
+      var docId = editingId || slug;
+      db.doc("blogPosts/" + docId).set({
+        title: title, slug: docId, excerpt: excerpt, body: body, status: status,
+        date: new Date().toISOString().slice(0,10),
+        updatedAt: new Date().toISOString()
+      }).then(function(){
+        msg.textContent = "Saved. " + (status === "published" ? "It is now live on the public Blog page." : "Saved as a draft (not shown publicly).");
+        resetForm();
+        loadPosts(db);
+      }).catch(function(err){
+        msg.textContent = "Could not save this post right now.";
+      });
+    });
+  }
+
+  function resetForm(){
+    editingId = null;
+    document.getElementById("blogFormTitle").textContent = "Write a New Post";
+    document.getElementById("postTitle").value = "";
+    document.getElementById("postSlug").value = "";
+    document.getElementById("postSlug").dataset.manual = "";
+    document.getElementById("postExcerpt").value = "";
+    document.getElementById("postBody").value = "";
+    document.getElementById("postStatus").value = "published";
+    document.getElementById("cancelEditBtn").style.display = "none";
+  }
+
+  function loadPosts(db){
+    var list = document.getElementById("postsList");
+    db.collection("blogPosts").orderBy("date", "desc").get().then(function(snap){
+      list.innerHTML = "";
+      if (!snap.docs.length) {
+        list.innerHTML = '<div class="admin-empty">No posts written from here yet.</div>';
+        return;
+      }
+      snap.docs.forEach(function(doc){
+        var p = doc.data();
+        var row = document.createElement("div");
+        row.className = "post-row";
+
+        var left = document.createElement("div");
+        var h4 = document.createElement("h4");
+        h4.textContent = p.title || doc.id;
+        var small = document.createElement("div");
+        small.className = "footer-note";
+        small.style.color = "var(--ink-500)";
+        small.textContent = (p.date || "") + "  \u00b7  " + (p.status === "draft" ? "Draft" : "Published");
+        left.appendChild(h4); left.appendChild(small);
+
+        var actions = document.createElement("div");
+        actions.className = "post-actions";
+        var editBtn = document.createElement("button");
+        editBtn.className = "btn btn-outline btn-sm"; editBtn.type = "button"; editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function(){
+          editingId = doc.id;
+          document.getElementById("blogFormTitle").textContent = "Edit Post";
+          document.getElementById("postTitle").value = p.title || "";
+          document.getElementById("postSlug").value = doc.id;
+          document.getElementById("postSlug").dataset.manual = "1";
+          document.getElementById("postExcerpt").value = p.excerpt || "";
+          document.getElementById("postBody").value = p.body || "";
+          document.getElementById("postStatus").value = p.status || "published";
+          document.getElementById("cancelEditBtn").style.display = "";
+          window.scrollTo(0,0);
+          document.querySelector('[data-tab="blog"]').click();
+        });
+
+        var delBtn = document.createElement("button");
+        delBtn.className = "btn btn-outline btn-sm"; delBtn.type = "button"; delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function(){
+          if (delBtn.dataset.confirm !== "1") {
+            delBtn.dataset.confirm = "1";
+            delBtn.textContent = "Confirm delete?";
+            setTimeout(function(){ delBtn.dataset.confirm = ""; delBtn.textContent = "Delete"; }, 4000);
+            return;
+          }
+          db.doc("blogPosts/" + doc.id).delete().then(function(){ loadPosts(db); }).catch(function(){});
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(left);
+        row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }).catch(function(){
+      list.innerHTML = '<div class="admin-empty">Could not load posts right now.</div>';
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
