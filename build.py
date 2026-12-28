@@ -99,6 +99,14 @@ def base_page(path_depth, title, meta_desc, h_nocache, body_html, schema_objs=No
 
 <div class="top-strip-bar"></div>
 
+<div class="offer-banner" id="offerBanner" style="display:none;">
+  <div class="wrap offer-banner-inner">
+    <span id="offerBannerText"></span>
+    <a href="#" id="offerBannerLink" class="offer-banner-link" style="display:none;">Know more <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+  <button type="button" id="offerBannerClose" class="offer-banner-close" aria-label="Dismiss announcement">&times;</button>
+</div>
+
 <header class="site-header" id="siteHeader">
   <div class="wrap header-inner">
     <a href="%(root)s" class="brand">

@@ -67,6 +67,7 @@
     <div class="admin-tabs">
       <button class="admin-tab active" data-tab="bookings" type="button">Appointment Log</button>
       <button class="admin-tab" data-tab="blog" type="button">Blog Posts</button>
+      <button class="admin-tab" data-tab="announcement" type="button">Offer Banner</button>
     </div>
 
     <div class="admin-panel active" id="panel-bookings">
@@ -98,6 +99,21 @@
       <h3>Existing Posts</h3>
       <div id="postsList"><div class="admin-empty">Loading&hellip;</div></div>
     </div>
+
+    <div class="admin-panel" id="panel-announcement">
+      <div class="form-card" style="max-width:560px;">
+        <h3>Top Offer Banner</h3>
+        <p class="footer-note" style="color:var(--ink-500);">Shows as a thin strip above the header on every page, e.g. for a festive offer or a timing change. Leave it off when there is nothing to announce.</p>
+        <div class="field"><label for="announceText">Banner text</label><textarea id="announceText" rows="2" maxlength="200" placeholder="e.g. Diwali Offer: 10% off on clear aligners, book before 15th Nov"></textarea></div>
+        <div class="field"><label for="announceLink">Link (optional, e.g. ../braces-aligners-bhilai/)</label><input id="announceLink" type="text" placeholder="optional"></div>
+        <div class="field" style="display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" id="announceActive" style="width:auto;">
+          <label for="announceActive" style="margin:0;">Show this banner on the live site</label>
+        </div>
+        <button class="btn btn-primary" id="saveAnnounceBtn" type="button"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+        <p id="announceSaveMsg" class="footer-note" style="color:var(--teal-700);margin-top:10px;"></p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -127,6 +143,7 @@
 
   var ADMIN_API = "/api/bookings";
   var POSTS_API = "/api/posts";
+  var ANNOUNCE_API = "/api/announcement";
   var adminPassword = null;
 
   async function init(){
@@ -150,6 +167,8 @@
         loadBookings(db);
         loadPosts(db);
         wireBlogForm(db);
+        loadAnnouncement(db);
+        wireAnnounceForm(db);
         return;
       }
     }
@@ -190,6 +209,8 @@
         renderFetchBookings(data.bookings || []);
         loadPostsFetch();
         wireBlogFormFetch();
+        loadAnnouncementFetch();
+        wireAnnounceFormFetch();
       })
       .catch(function(e){
         msg.textContent = e.message === "wrong"
@@ -519,6 +540,62 @@
       .catch(function(){
         list.innerHTML = '<div class="admin-empty">Could not load posts right now.</div>';
       });
+  }
+
+  function loadAnnouncement(db){
+    db.doc("settings/announcement").get().then(function(doc){
+      var exists = doc && (typeof doc.exists === "function" ? doc.exists() : doc.exists);
+      var data = exists ? doc.data() : {};
+      fillAnnounceForm(data || {});
+    }).catch(function(){ fillAnnounceForm({}); });
+  }
+
+  function wireAnnounceForm(db){
+    document.getElementById("saveAnnounceBtn").addEventListener("click", function(){
+      var data = readAnnounceForm();
+      var msg = document.getElementById("announceSaveMsg");
+      db.doc("settings/announcement").set(data).then(function(){
+        msg.textContent = "Saved. " + (data.active ? "It is now showing on the live site." : "It is hidden on the live site.");
+      }).catch(function(){ msg.textContent = "Could not save this right now."; });
+    });
+  }
+
+  function loadAnnouncementFetch(){
+    fetch(ANNOUNCE_API, { headers: { "X-Admin-Password": adminPassword } })
+      .then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+      .then(function(data){ fillAnnounceForm(data || {}); })
+      .catch(function(){ fillAnnounceForm({}); });
+  }
+
+  function wireAnnounceFormFetch(){
+    document.getElementById("saveAnnounceBtn").addEventListener("click", function(){
+      var data = readAnnounceForm();
+      var msg = document.getElementById("announceSaveMsg");
+      fetch(ANNOUNCE_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Password": adminPassword },
+        body: JSON.stringify(data)
+      }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+        .then(function(){
+          msg.textContent = "Saved. " + (data.active ? "It is now showing on the live site." : "It is hidden on the live site.");
+        })
+        .catch(function(){ msg.textContent = "Could not save this right now."; });
+    });
+  }
+
+  function readAnnounceForm(){
+    return {
+      text: document.getElementById("announceText").value.trim(),
+      link: document.getElementById("announceLink").value.trim(),
+      active: document.getElementById("announceActive").checked,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  function fillAnnounceForm(data){
+    document.getElementById("announceText").value = data.text || "";
+    document.getElementById("announceLink").value = data.link || "";
+    document.getElementById("announceActive").checked = !!data.active;
   }
 
   init();

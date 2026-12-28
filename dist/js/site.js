@@ -57,6 +57,48 @@
     }
   } catch (e) { /* localStorage unavailable; banner stays hidden by default is fine */ }
 
+  // Site-wide offer/announcement banner, set from the admin panel.
+  (function(){
+    var box = document.getElementById('offerBanner');
+    if (!box) return;
+    var textEl = document.getElementById('offerBannerText');
+    var linkEl = document.getElementById('offerBannerLink');
+    var closeBtn = document.getElementById('offerBannerClose');
+
+    function show(data){
+      if (!data || !data.active || !data.text) return;
+      var dismissKey = 'dc_offer_dismissed_' + (data.updatedAt || data.text);
+      try { if (localStorage.getItem(dismissKey)) return; } catch (e) {}
+      textEl.textContent = data.text;
+      if (data.link) { linkEl.href = data.link; linkEl.style.display = ''; }
+      box.style.display = '';
+      if (closeBtn) closeBtn.addEventListener('click', function(){
+        box.style.display = 'none';
+        try { localStorage.setItem(dismissKey, '1'); } catch (e) {}
+      });
+    }
+
+    (async function(){
+      try {
+        if (window.claude && window.claude.use) {
+          var db = await window.claude.use('db');
+          if (db) {
+            var doc = await db.doc('settings/announcement').get();
+            var exists = doc && (typeof doc.exists === 'function' ? doc.exists() : doc.exists);
+            if (exists) { show(doc.data()); return; }
+          }
+        }
+      } catch (e) { /* fall through to the self-hosted API below */ }
+
+      try {
+        var r = await fetch('/api/announcement');
+        if (!r.ok) return;
+        var data = await r.json();
+        show(data);
+      } catch (e) { /* API unavailable for this viewer */ }
+    })();
+  })();
+
   // Header shadow on scroll
   var header = document.getElementById('siteHeader');
   if (header) {
