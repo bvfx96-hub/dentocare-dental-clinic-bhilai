@@ -185,7 +185,9 @@
     <button id="backToBlogBtn" class="btn btn-outline btn-sm" type="button">&larr; Back to all posts</button>
     <div class="blog-date text-center" id="singlePostDate" style="margin-top:18px;"></div>
     <h1 class="text-center" id="singlePostTitle"></h1>
+    <img id="singlePostImage" style="display:none;width:100%;max-width:640px;border-radius:var(--radius-md);margin:18px auto;" alt="">
     <div id="singlePostBody"></div>
+    <p id="singlePostLinkWrap" class="text-center" style="display:none;"><a id="singlePostLink" class="btn btn-outline" href="#" target="_blank" rel="noopener">Know more <i class="fa-solid fa-arrow-up-right-from-square"></i></a></p>
   </div>
 </section>
 <script type="module">
@@ -205,7 +207,14 @@
     card.className = 'blog-card';
     var thumb = document.createElement('div');
     thumb.className = 'blog-thumb';
-    thumb.innerHTML = '<i class="fa-regular fa-newspaper"></i>';
+    if (post.image) {
+      var img = document.createElement('img');
+      img.src = post.image;
+      img.alt = post.title || '';
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = '<i class="fa-regular fa-newspaper"></i>';
+    }
     var bodyEl = document.createElement('div');
     bodyEl.className = 'blog-card-body';
     var dateEl = document.createElement('div');
@@ -235,6 +244,12 @@
     moreSec.style.display = 'none';
     document.getElementById('singlePostDate').textContent = post.date || '';
     document.getElementById('singlePostTitle').textContent = post.title || '';
+    var imageEl = document.getElementById('singlePostImage');
+    if (post.image) { imageEl.src = post.image; imageEl.style.display = ''; }
+    else { imageEl.style.display = 'none'; imageEl.removeAttribute('src'); }
+    var linkWrap = document.getElementById('singlePostLinkWrap');
+    if (post.link) { document.getElementById('singlePostLink').href = post.link; linkWrap.style.display = ''; }
+    else { linkWrap.style.display = 'none'; }
     var bodyWrap = document.getElementById('singlePostBody');
     bodyWrap.innerHTML = '';
     (post.body || '').split(/\n\s*\n/).forEach(function(para){

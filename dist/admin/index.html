@@ -38,6 +38,16 @@
   .status-msg{padding:14px 18px;border-radius:var(--radius-sm);font-size:.9rem;margin-bottom:18px;}
   .status-msg.info{background:var(--teal-100);color:var(--teal-900);}
   .status-msg.warn{background:var(--pink-100);color:var(--pink-600);}
+  .admin-login-screen{position:fixed;inset:0;align-items:center;justify-content:center;padding:20px;z-index:50;
+    background:linear-gradient(135deg,rgba(11,58,71,.82),rgba(203,33,105,.68)),url('../images/clinic-room-wide.webp') center/cover no-repeat;}
+  .admin-login-card{background:#fff;border-radius:22px;padding:44px 38px;max-width:440px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center;}
+  .admin-login-card img{width:68px;height:68px;border-radius:16px;margin:0 auto 18px;display:block;}
+  .admin-login-card h3{font-size:1.5rem;margin:0 0 8px;}
+  .admin-login-card .footer-note{font-size:.88rem;}
+  .admin-login-card .field{text-align:left;margin-top:20px;}
+  .admin-login-card .field label{font-weight:700;font-size:.85rem;}
+  .admin-login-card input{width:100%;padding:13px 14px;font-size:1rem;}
+  .admin-login-card .btn{width:100%;margin-top:20px;padding:14px;font-size:1.05rem;}
 </style>
 </head>
 <body>
@@ -55,12 +65,15 @@
     This dashboard could not reach the shared database from your browser right now. Try reloading the page. (Note: this log only ever records bookings submitted by someone signed in as the clinic owner or an invited editor &mdash; it does not capture every anonymous visitor to the public site. WhatsApp remains the real-time channel for patient enquiries.)
   </div>
 
-  <div id="loginBox" class="form-card" style="display:none;max-width:420px;">
-    <h3>Admin Login</h3>
-    <p class="footer-note" style="color:var(--ink-500);">This link isn&rsquo;t opened from the Claude dashboard, so enter the clinic admin password to see appointment requests.</p>
-    <div class="field"><label for="adminPasswordInput">Password</label><input id="adminPasswordInput" type="password"></div>
-    <button class="btn btn-primary" id="adminLoginBtn" type="button">Unlock</button>
-    <p id="loginMsg" class="footer-note" style="color:var(--pink-600);margin-top:10px;"></p>
+  <div id="loginBox" class="admin-login-screen" style="display:none;">
+    <div class="admin-login-card">
+      <img src="../images/logo.webp" alt="Dentocare logo">
+      <h3>Admin Login</h3>
+      <p class="footer-note" style="color:var(--ink-500);">This link isn&rsquo;t opened from the Claude dashboard, so enter the clinic admin password to see appointment requests.</p>
+      <div class="field"><label for="adminPasswordInput">Password</label><input id="adminPasswordInput" type="password"></div>
+      <button class="btn btn-primary" id="adminLoginBtn" type="button">Unlock</button>
+      <p id="loginMsg" class="footer-note" style="color:var(--pink-600);margin-top:10px;"></p>
+    </div>
   </div>
 
   <div id="adminContent" style="display:none;">
@@ -83,6 +96,15 @@
         <div class="field"><label for="postTitle">Title</label><input id="postTitle" type="text" placeholder="e.g. Braces Lagwane ki Sahi Umar Kya Hai?"></div>
         <div class="field"><label for="postSlug">URL slug (letters, numbers, hyphens only)</label><input id="postSlug" type="text" placeholder="auto-generated from title"></div>
         <div class="field"><label for="postExcerpt">Short excerpt (shown on the Blog list page)</label><textarea id="postExcerpt" rows="2"></textarea></div>
+        <div class="field"><label for="postImage">Image (optional, under 500 KB)</label>
+          <input id="postImage" type="file" accept="image/*">
+          <div id="postImagePreviewWrap" style="margin-top:10px;display:none;">
+            <img id="postImagePreview" style="max-width:220px;border-radius:10px;display:block;">
+            <button class="btn btn-outline btn-sm" id="removePostImageBtn" type="button" style="margin-top:8px;">Remove image</button>
+          </div>
+          <p id="postImageMsg" class="footer-note" style="color:var(--pink-600);margin-top:6px;"></p>
+        </div>
+        <div class="field"><label for="postLink">External link (optional, e.g. a YouTube video)</label><input id="postLink" type="text" placeholder="https://..."></div>
         <div class="field"><label for="postBody">Full article (leave a blank line between paragraphs)</label><textarea id="postBody" rows="8"></textarea></div>
         <div class="field"><label for="postStatus">Status</label>
           <select id="postStatus">
@@ -177,7 +199,7 @@
     // or this link opened without being signed in) -- fall back to a
     // password-gated view of the /api/bookings log instead.
     document.getElementById("checkingMsg").style.display = "none";
-    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("loginBox").style.display = "flex";
     document.getElementById("adminLoginBtn").addEventListener("click", tryLogin);
     document.getElementById("adminPasswordInput").addEventListener("keydown", function(e){
       if (e.key === "Enter") tryLogin();
@@ -330,6 +352,40 @@
   }
 
   var editingId = null;
+  var currentPostImage = null;
+
+  function wireImageInput(){
+    var input = document.getElementById("postImage");
+    var preview = document.getElementById("postImagePreview");
+    var previewWrap = document.getElementById("postImagePreviewWrap");
+    var msg = document.getElementById("postImageMsg");
+    var removeBtn = document.getElementById("removePostImageBtn");
+
+    input.addEventListener("change", function(){
+      msg.textContent = "";
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 500 * 1024) {
+        msg.textContent = "Image is too large (" + Math.round(file.size / 1024) + " KB). Please use an image under 500 KB.";
+        input.value = "";
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(){
+        currentPostImage = reader.result;
+        preview.src = currentPostImage;
+        previewWrap.style.display = "";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeBtn.addEventListener("click", function(){
+      currentPostImage = null;
+      input.value = "";
+      previewWrap.style.display = "none";
+    });
+  }
+  wireImageInput();
 
   function wireBlogForm(db){
     document.getElementById("postSlug").addEventListener("input", function(){ this.dataset.manual = "1"; });
@@ -351,8 +407,10 @@
         return;
       }
       var docId = editingId || slug;
+      var link = document.getElementById("postLink").value.trim();
       db.doc("blogPosts/" + docId).set({
         title: title, slug: docId, excerpt: excerpt, body: body, status: status,
+        image: currentPostImage, link: link,
         date: new Date().toISOString().slice(0,10),
         updatedAt: new Date().toISOString()
       }).then(function(){
@@ -367,14 +425,32 @@
 
   function resetForm(){
     editingId = null;
+    currentPostImage = null;
     document.getElementById("blogFormTitle").textContent = "Write a New Post";
     document.getElementById("postTitle").value = "";
     document.getElementById("postSlug").value = "";
     document.getElementById("postSlug").dataset.manual = "";
     document.getElementById("postExcerpt").value = "";
+    document.getElementById("postLink").value = "";
+    document.getElementById("postImage").value = "";
+    document.getElementById("postImagePreviewWrap").style.display = "none";
+    document.getElementById("postImageMsg").textContent = "";
     document.getElementById("postBody").value = "";
     document.getElementById("postStatus").value = "published";
     document.getElementById("cancelEditBtn").style.display = "none";
+  }
+
+  function fillImageFromPost(p){
+    currentPostImage = p.image || null;
+    var preview = document.getElementById("postImagePreview");
+    var previewWrap = document.getElementById("postImagePreviewWrap");
+    if (currentPostImage) {
+      preview.src = currentPostImage;
+      previewWrap.style.display = "";
+    } else {
+      previewWrap.style.display = "none";
+    }
+    document.getElementById("postLink").value = p.link || "";
   }
 
   function loadPosts(db){
@@ -413,6 +489,7 @@
           document.getElementById("postBody").value = p.body || "";
           document.getElementById("postStatus").value = p.status || "published";
           document.getElementById("cancelEditBtn").style.display = "";
+          fillImageFromPost(p);
           window.scrollTo(0,0);
           document.querySelector('[data-tab="blog"]').click();
         });
@@ -459,10 +536,11 @@
         msg.textContent = "Please fill in at least a title and the article body.";
         return;
       }
+      var link = document.getElementById("postLink").value.trim();
       fetch(POSTS_API, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Admin-Password": adminPassword },
-        body: JSON.stringify({ title: title, slug: slug, excerpt: excerpt, body: body, status: status, editingId: editingId })
+        body: JSON.stringify({ title: title, slug: slug, excerpt: excerpt, body: body, status: status, editingId: editingId, image: currentPostImage, link: link })
       }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
         .then(function(){
           msg.textContent = "Saved. " + (status === "published" ? "It is now live on the public Blog page." : "Saved as a draft (not shown publicly).");
@@ -511,6 +589,7 @@
             document.getElementById("postBody").value = p.body || "";
             document.getElementById("postStatus").value = p.status || "published";
             document.getElementById("cancelEditBtn").style.display = "";
+            fillImageFromPost(p);
             window.scrollTo(0,0);
             document.querySelector('[data-tab="blog"]').click();
           });

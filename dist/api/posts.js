@@ -46,14 +46,20 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST') {
       if (!isAdmin) { res.status(401).json({ ok: false, error: 'Unauthorized' }); return; }
-      const { title, slug: slugIn, excerpt, body, status, editingId } = req.body || {};
+      const { title, slug: slugIn, excerpt, body, status, editingId, image, link } = req.body || {};
       if (!title || !body) { res.status(400).json({ ok: false, error: 'Missing title or body' }); return; }
       const slug = slugify(editingId || slugIn || title);
       if (!slug) { res.status(400).json({ ok: false, error: 'Invalid slug' }); return; }
+      if (image && (typeof image !== 'string' || image.length > 700000)) {
+        res.status(400).json({ ok: false, error: 'Image is too large. Please use an image under 500 KB.' });
+        return;
+      }
       const post = {
         title, slug,
         excerpt: excerpt || '',
         body,
+        image: image || '',
+        link: (link || '').slice(0, 300),
         status: status === 'draft' ? 'draft' : 'published',
         date: new Date().toISOString().slice(0, 10),
         updatedAt: new Date().toISOString(),
