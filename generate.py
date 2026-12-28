@@ -167,6 +167,22 @@ def gen_home():
   </div>
 </div>""" % (d["photo"], d["name"], d["qualification"], d["name"], d["qualification"], d["role"], focus_html, d["slug"])
 
+    about_teaser_sec = """
+<section>
+  <div class="wrap two-col">
+    <div>
+      <span class="eyebrow"><i class="fa-solid fa-book-open"></i> About Us</span>
+      <h2>A Family Dental Practice for Bhilai, Durg &amp; Chhattisgarh</h2>
+      <p>Dentocare Dental Clinic was founded in Junwani, Bhilai by Dr. Shashank Katiyar (BDS, MDS Orthodontics &amp; Dentofacial Orthopaedics, 15+ yrs, reg. no. CGDC/17/PG/265) and Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon, 9+ yrs, reg. no. CGDC/G/17/2556) &mdash; both graduates of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council.</p>
+      <p>Beyond Bhilai and Durg, Dr. Shashank also runs orthodontic OPD consultations across several Chhattisgarh towns, so specialist braces and aligner care is never too far away.</p>
+      <a class="btn btn-outline" href="about/"><i class="fa-solid fa-arrow-right"></i> Read Our Full Story</a>
+    </div>
+    <div class="hero-media">
+      <img src="images/clinic-exterior.webp" alt="Dentocare Dental Clinic, Junwani, Bhilai" width="700" height="480" loading="lazy">
+    </div>
+  </div>
+</section>"""
+
     doctors_sec = """
 <section class="bg-alt">
   <div class="wrap">
@@ -311,7 +327,7 @@ def gen_home():
   </div>
 </section>""" % {"addr": ADDRESS_LINE, "tel": PHONE_TEL, "phone": PHONE_DISPLAY, "wa": PHONE_WA, "maps": maps_link(CLINIC_NAME + " Junwani Bhilai")}
 
-    body = hero + speciality + services_sec + doctors_sec + clinic_sec + gallery_sec + smile_sec + opd_sec + reviews_sec + faq_html_block + contact_sec
+    body = hero + speciality + services_sec + about_teaser_sec + doctors_sec + clinic_sec + gallery_sec + smile_sec + opd_sec + reviews_sec + faq_html_block + contact_sec
 
     schema_objs = [
         {
@@ -338,6 +354,16 @@ def gen_home():
             "medicalSpecialty": ["Orthodontics", "Dentistry"],
             "areaServed": ["Bhilai", "Durg", "Rajnandgaon", "Balod", "Bemetara", "Khairagarh", "Chhuikhadan", "Dhamdha", "Janjgir-Champa", "Jagdalpur"],
             "sameAs": [SOCIAL["instagram"], SOCIAL["facebook"], SOCIAL["youtube"]],
+            "employee": [{
+                "@type": "Physician", "name": d["name"], "medicalSpecialty": d["role"],
+                "alumniOf": {"@type": "CollegeOrUniversity", "name": d["college"]},
+                "hasCredential": {
+                    "@type": "EducationalOccupationalCredential",
+                    "credentialCategory": d["qualification"],
+                    "recognizedBy": {"@type": "Organization", "name": "Chhattisgarh Dental Council"},
+                    "identifier": d["reg_no"],
+                },
+            } for d in DOCTORS],
         },
         faq_schema,
     ]
@@ -805,37 +831,105 @@ def gen_about():
   </div>
 </div>""" % (d["photo"], d["name"], d["qualification"], d["name"], d["qualification"], d["role"], focus_html, d["slug"])
 
+    opd_links = "".join('<li><i class="fa-solid fa-check"></i> <a href="%sopd/%s/">%s</a></li>' % (rp, slug, name) for name, slug in OPD_CITIES)
+
+    about_faqs = [
+        ("Is Dentocare Dental Clinic a registered dental clinic in Chhattisgarh?",
+         "Yes. Both treating dentists are registered with the Chhattisgarh Dental Council &mdash; Dr. Shashank Katiyar (reg. no. CGDC/17/PG/265) and Dr. Lovepreet Katiyar (reg. no. CGDC/G/17/2556), both graduates of Rungta College of Dental Sciences and Research."),
+        ("Where exactly is Dentocare Dental Clinic located?",
+         "The clinic is in Junwani, Bhilai, Chhattisgarh, a few minutes from Durg and easily reachable from across the Bhilai&ndash;Durg twin-city area. The exact address, map link and directions are on our <a href=\"%scontact/\">Contact page</a>." % rp),
+        ("Do you only treat patients from Bhilai, or from all over Chhattisgarh?",
+         "We treat patients from Bhilai and Durg every day, and Dr. Shashank Katiyar also holds orthodontic OPD consultations in several other Chhattisgarh towns &mdash; including Rajnandgaon, Balod, Bemetara, Khairagarh, Chhuikhadan, Dhamdha, Janjgir&ndash;Champa and Jagdalpur &mdash; so patients from across the state do not need to travel to Bhilai for every visit."),
+        ("What qualifications do the doctors at Dentocare have?",
+         "Dr. Shashank Katiyar holds a BDS and an MDS in Orthodontics &amp; Dentofacial Orthopaedics with 15+ years of experience. Dr. Lovepreet Katiyar holds a BDS with 9+ years of experience in cosmetic and general dentistry. Both are graduates of Rungta College of Dental Sciences and Research."),
+        ("What are the clinic&rsquo;s timings and how do I book an appointment?",
+         "Dentocare is open Monday to Saturday, 10:00 AM&ndash;1:00 PM and 5:00 PM&ndash;8:30 PM (Sunday hours and holidays: please call to confirm). You can book instantly via our <a href=\"%sbook-appointment/\">online appointment form</a> or by calling/WhatsApping us directly." % rp),
+        ("What dental treatments does Dentocare Dental Clinic offer?",
+         "We offer braces &amp; clear aligners, root canal treatment, dental implants, crowns &amp; bridges, tooth-coloured fillings, dentures, wisdom tooth removal, kids&rsquo; dentistry, teeth cleaning &amp; scaling, teeth whitening, gum disease treatment and digital X-ray check-ups &mdash; see our full <a href=\"%sservices/\">Services page</a> for details." % rp),
+    ]
+    faq_html, faq_schema = faq_block(about_faqs, heading="Frequently Asked Questions About Dentocare", eyebrow="About &amp; Trust")
+
     body = """
 <section class="page-hero">
   <div class="wrap">
     %(crumb)s
-    <h1>About Dentocare Dental Clinic</h1>
-    <p>Healthy Smiles, Gentle Care &mdash; a family-run dental practice in Junwani, Bhilai, led by Dr. Shashank Katiyar (MDS, Orthodontics) and Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon).</p>
+    <h1>About Dentocare Dental Clinic &mdash; Bhilai &amp; Durg&rsquo;s Trusted Family Dental Practice</h1>
+    <p>Healthy Smiles, Gentle Care &mdash; a family-run dental practice in Junwani, Bhilai, serving patients across Bhilai, Durg and the wider Chhattisgarh region. Led by Dr. Shashank Katiyar (BDS, MDS Orthodontics &amp; Dentofacial Orthopaedics, 15+ yrs) and Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon, 9+ yrs).</p>
   </div>
 </section>
+
+<section>
+  <div class="wrap two-col">
+    <img src="%(rp)simages/banner-chair.webp" alt="Dentocare Dental Clinic, Junwani, Bhilai" style="border-radius:var(--radius-lg);box-shadow:var(--shadow-md);width:100%%;height:100%%;object-fit:cover;aspect-ratio:4/3;" loading="lazy">
+    <div>
+      <div class="eyebrow"><i class="fa-solid fa-book-open"></i> Our Story</div>
+      <h2>Dentistry for the whole Bhilai&ndash;Durg family, grounded in Chhattisgarh</h2>
+      <p>Dentocare Dental Clinic was founded in Junwani, Bhilai by Dr. Shashank Katiyar and Dr. Lovepreet Katiyar &mdash; both graduates of Rungta College of Dental Sciences and Research &mdash; with a simple goal: bring specialist-level orthodontic and cosmetic dental care, close to home, to families across Bhilai, Durg and the smaller towns of Chhattisgarh that often have to travel long distances for quality dental treatment.</p>
+      <p>Today the clinic combines an MDS-qualified Orthodontist and a Cosmetic Dental Surgeon under one roof, backed by digital X-ray, sterilised instruments and a calm, kid-friendly environment &mdash; so a whole family, from a child&rsquo;s first check-up to a grandparent&rsquo;s dentures, can be treated at one trusted clinic in Bhilai.</p>
+    </div>
+  </div>
+</section>
+
 <section class="bg-alt">
   <div class="wrap">
     <div class="section-head"><h2>Clinic Facts</h2></div>
     <div class="facts-box" style="max-width:820px;margin:0 auto;">
       <dl>
         <dt>Clinic name</dt><dd>Dentocare Dental Clinic</dd>
-        <dt>Doctors</dt><dd>Dr. Shashank Katiyar (BDS, MDS Orthodontics &mdash; 12+ yrs) &amp; Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon &mdash; 9+ yrs)</dd>
-        <dt>Registration no.</dt><dd><span class="pending-pill">To be added</span></dd>
+        <dt>Doctors</dt><dd>Dr. Shashank Katiyar (BDS, MDS Orthodontics &amp; Dentofacial Orthopaedics &mdash; 15+ yrs) &amp; Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon &mdash; 9+ yrs)</dd>
+        <dt>Registration no.</dt><dd>Dr. Shashank Katiyar: CGDC/17/PG/265 &middot; Dr. Lovepreet Katiyar: CGDC/G/17/2556 (Chhattisgarh Dental Council)</dd>
+        <dt>College</dt><dd>Rungta College of Dental Sciences and Research</dd>
         <dt>Address</dt><dd>%(addr)s</dd>
         <dt>Phone</dt><dd><a href="tel:%(tel)s">%(phone)s</a></dd>
         <dt>Timings</dt><dd>Mon&ndash;Sat: 10:00 AM&ndash;1:00 PM &amp; 5:00 PM&ndash;8:30 PM (Sunday: please call to confirm)</dd>
         <dt>Services</dt><dd>Braces &amp; clear aligners, root canal, implants, crowns &amp; bridges, fillings, dentures, wisdom tooth removal, kids dentistry, digital check-ups</dd>
-        <dt>OPD cities</dt><dd>Rajnandgaon, Balod, Bemetara, Khairagarh, Chhuikhadan, Dhamdha, Janjgir-Champa, Jagdalpur</dd>
+        <dt>Service area</dt><dd>Bhilai, Durg &amp; Chhattisgarh-wide (via orthodontic OPD)</dd>
       </dl>
     </div>
   </div>
 </section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><i class="fa-solid fa-shield-heart"></i> Why Choose Us</span>
+      <h2>Why Bhilai &amp; Durg families choose Dentocare</h2>
+    </div>
+    <div class="grid grid-2">
+      <ul class="doctor-facts" style="font-size:.95rem;">
+        <li><i class="fa-solid fa-check"></i> MDS-qualified Orthodontist on-site &mdash; not just a general dentist doing braces</li>
+        <li><i class="fa-solid fa-check"></i> Both doctors registered with the Chhattisgarh Dental Council</li>
+        <li><i class="fa-solid fa-check"></i> Digital X-ray &amp; fully sterilised instruments for every patient</li>
+      </ul>
+      <ul class="doctor-facts" style="font-size:.95rem;">
+        <li><i class="fa-solid fa-check"></i> Kids-friendly, anxiety-free treatment approach for the whole family</li>
+        <li><i class="fa-solid fa-check"></i> Orthodontic OPD across Rajnandgaon, Balod, Bemetara, Jagdalpur &amp; more</li>
+        <li><i class="fa-solid fa-check"></i> Transparent, in-person cost assessment &mdash; no hidden charges</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="bg-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><i class="fa-solid fa-map-location-dot"></i> Who We Serve</span>
+      <h2>Serving Bhilai, Durg &amp; patients from across Chhattisgarh</h2>
+      <p>Most of our patients come from Junwani, Bhilai and neighbouring Durg, but Dr. Shashank Katiyar also runs orthodontic OPD consultations in these Chhattisgarh towns, so braces and orthodontic care are accessible without a trip all the way to Bhilai:</p>
+    </div>
+    <ul class="doctor-facts" style="max-width:720px;margin:0 auto;columns:2;font-size:.95rem;">%(opd)s</ul>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <div class="section-head"><h2>Meet Your Dentists</h2></div>
     <div class="grid grid-2">%(cards)s</div>
   </div>
 </section>
+
+%(faq)s
+
 <section class="bg-alt">
   <div class="wrap cta-band">
     <h2>Book a consultation</h2>
@@ -847,9 +941,27 @@ def gen_about():
 </section>""" % {
         "crumb": breadcrumb_html([("Home", ""), ("About / Doctors", "")], rp),
         "addr": ADDRESS_LINE, "tel": PHONE_TEL, "phone": PHONE_DISPLAY, "cards": doctor_cards, "rp": rp, "wa": PHONE_WA,
+        "opd": opd_links, "faq": faq_html,
     }
-    html = base_page(1, "About Dentocare Dental Clinic | Our Doctors", "About Dentocare Dental Clinic, Junwani, Bhilai: clinic facts, and profiles of Dr. Shashank Katiyar (MDS Orthodontics) and Dr. Lovepreet Katiyar (BDS).", None, body,
-                      search_meta="About page for a Bhilai dental clinic with a clinic-facts box (name, doctors, address, timings, services, OPD cities) and two doctor profile cards.")
+    html = base_page(1, "About Dentocare Dental Clinic | Bhilai & Durg's Trusted Dentists",
+                      "About Dentocare Dental Clinic, Junwani, Bhilai: our story, doctor credentials & Chhattisgarh Dental Council registration numbers, why patients from Bhilai, Durg and across Chhattisgarh choose us, service area, and profiles of Dr. Shashank Katiyar (MDS Orthodontics) and Dr. Lovepreet Katiyar (BDS).",
+                      None, body,
+                      schema_objs=[{
+                          "@context": "https://schema.org", "@type": "Dentist",
+                          "name": CLINIC_NAME, "url": "https://%s/about/" % SITE,
+                          "areaServed": ["Bhilai", "Durg", "Chhattisgarh"] + [name for name, slug in OPD_CITIES],
+                          "employee": [{
+                              "@type": "Physician", "name": d["name"], "medicalSpecialty": d["role"],
+                              "alumniOf": {"@type": "CollegeOrUniversity", "name": d["college"]},
+                              "hasCredential": {
+                                  "@type": "EducationalOccupationalCredential",
+                                  "credentialCategory": d["qualification"],
+                                  "recognizedBy": {"@type": "Organization", "name": "Chhattisgarh Dental Council"},
+                                  "identifier": d["reg_no"],
+                              },
+                          } for d in DOCTORS],
+                      }, faq_schema],
+                      search_meta="Detailed about-us page for a Bhilai dental clinic: founding story, clinic facts with real Chhattisgarh Dental Council registration numbers for both doctors, why-choose-us points, service area across Bhilai/Durg/Chhattisgarh (OPD towns), doctor profile cards, and an about/trust FAQ block.")
     write_page("about", html)
 
     for d in DOCTORS:
@@ -879,8 +991,8 @@ def gen_about():
       <dl>
         <dt>Qualification</dt><dd>%(qual)s</dd>
         <dt>Role</dt><dd>%(role)s</dd>
-        <dt>Registration no.</dt><dd><span class="pending-pill">To be added</span></dd>
-        <dt>College</dt><dd><span class="pending-pill">To be added</span></dd>
+        <dt>Registration no.</dt><dd>%(reg_no)s (Chhattisgarh Dental Council)</dd>
+        <dt>College</dt><dd>%(college)s</dd>
         <dt>Experience</dt><dd>%(experience)s</dd>
         <dt>Clinic</dt><dd>Dentocare Dental Clinic, Junwani, Bhilai</dd>
       </dl>
@@ -899,7 +1011,7 @@ def gen_about():
             "crumb": breadcrumb_html([("Home", ""), ("About / Doctors", "about/"), (d["name"], "")], rp2),
             "name": d["name"], "qual": d["qualification"], "role": d["role"], "icon": d["icon"], "bio": d["bio"],
             "focus": "".join("<li>%s</li>" % f for f in d["focus"]), "rp": rp2, "wa": PHONE_WA,
-            "experience": d["experience"], "photo": d["photo"],
+            "experience": d["experience"], "photo": d["photo"], "college": d["college"], "reg_no": d["reg_no"],
         }
         html2 = base_page(2, "%s (%s) | Dentocare Dental Clinic" % (d["name"], d["qualification"]),
                            "%s, %s at Dentocare Dental Clinic, Junwani, Bhilai. %s" % (d["name"], d["qualification"], d["role"]),
@@ -908,9 +1020,16 @@ def gen_about():
                                "@context": "https://schema.org", "@type": "Physician",
                                "name": d["name"], "medicalSpecialty": d["role"],
                                "image": "https://%s/images/%s" % (SITE, d["photo"]),
+                               "alumniOf": {"@type": "CollegeOrUniversity", "name": d["college"]},
+                               "hasCredential": {
+                                   "@type": "EducationalOccupationalCredential",
+                                   "credentialCategory": d["qualification"],
+                                   "recognizedBy": {"@type": "Organization", "name": "Chhattisgarh Dental Council"},
+                                   "identifier": d["reg_no"],
+                               },
                                "worksFor": {"@type": "MedicalClinic", "name": CLINIC_NAME, "url": "https://%s/" % SITE},
                            }],
-                           search_meta="Individual profile page for %s, a %s at a Bhilai dental clinic, with a short bio, focus areas and a facts box (qualification, role, registration number pending)." % (d["name"], d["qualification"]))
+                           search_meta="Individual profile page for %s, a %s (reg. no. %s, Chhattisgarh Dental Council, graduate of %s) at a Bhilai dental clinic, with a short bio, focus areas and a facts box." % (d["name"], d["qualification"], d["reg_no"], d["college"]))
         write_page("about/%s" % d["slug"], html2)
 
 gen_about()
@@ -1453,4 +1572,82 @@ def gen_legal():
 
 gen_legal()
 print("Legal pages generated")
+
+# ============================================= SEO / GEO: SITEMAP & ROBOTS ===
+def gen_seo_files():
+    import datetime
+    page_paths = []
+    for dirpath, dirnames, filenames in os.walk(DIST):
+        if "index.html" not in filenames:
+            continue
+        rel = os.path.relpath(dirpath, DIST)
+        if rel.startswith("admin"):
+            continue  # private tool, not for public search/LLM indexing
+        page_paths.append("" if rel == "." else rel.replace(os.sep, "/") + "/")
+    page_paths.sort()
+
+    today = datetime.date.today().isoformat()
+    url_entries = "".join(
+        "  <url>\n    <loc>https://%s/%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n" % (SITE, p, today)
+        for p in page_paths
+    )
+    sitemap = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+%s</urlset>
+""" % url_entries
+    with open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(sitemap)
+
+    robots = """User-agent: *
+Allow: /
+Disallow: /admin/
+
+# AI / LLM answer-engine crawlers (allowed for GEO: ChatGPT, Claude, Perplexity, Google AI)
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://%s/sitemap.xml
+""" % SITE
+    with open(os.path.join(DIST, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(robots)
+
+    llms_txt = """# Dentocare Dental Clinic
+
+> Family dental clinic in Junwani, Bhilai, Chhattisgarh, India. Specialises in braces & clear aligners (orthodontics) and general/cosmetic dentistry for the whole family. Serves patients from Bhilai, Durg and across Chhattisgarh (via orthodontic OPD in several towns).
+
+## Doctors
+- Dr. Shashank Katiyar — BDS, MDS (Orthodontics & Dentofacial Orthopaedics), 15+ years experience, graduate of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council (reg. no. CGDC/17/PG/265).
+- Dr. Lovepreet Katiyar — BDS, Cosmetic Dental Surgeon, 9+ years experience, graduate of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council (reg. no. CGDC/G/17/2556).
+
+## Key pages
+- [Home](https://%(site)s/): overview, speciality, services, doctors, clinic photos, OPD cities, reviews, FAQ, appointment form.
+- [About Us](https://%(site)s/about/): clinic story, credentials, registration numbers, why-choose-us, service area, doctor profiles, FAQ.
+- [Services](https://%(site)s/services/): all dental treatments offered.
+- [Braces & Aligners](https://%(site)s/braces-aligners-bhilai/): orthodontic speciality hub (clear aligners, metal braces, ceramic braces).
+- [Blog](https://%(site)s/blog/): patient-education articles in Hinglish about dental topics relevant to Durg-Bhilai.
+- [Orthodontic OPD](https://%(site)s/opd/): towns across Chhattisgarh where Dr. Shashank Katiyar holds OPD consultations.
+- [Book Appointment](https://%(site)s/book-appointment/): online appointment request form.
+- [Contact](https://%(site)s/contact/): address, map, phone, timings.
+
+## Location
+A16, Chouhan Town, Junwani, Bhilai, Chhattisgarh 490020, India.
+""" % {"site": SITE}
+    with open(os.path.join(DIST, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(llms_txt)
+
+    print("Generated sitemap.xml, robots.txt, llms.txt (%d URLs)" % len(page_paths))
+
+gen_seo_files()
 print("\\nALL PAGES GENERATED")

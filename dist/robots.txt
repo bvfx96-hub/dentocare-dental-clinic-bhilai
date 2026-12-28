@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+# AI / LLM answer-engine crawlers (allowed for GEO: ChatGPT, Claude, Perplexity, Google AI)
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://dentocarebhilai.in/sitemap.xml

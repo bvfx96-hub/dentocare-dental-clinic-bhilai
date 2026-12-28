@@ -1,0 +1,20 @@
+# Dentocare Dental Clinic
+
+> Family dental clinic in Junwani, Bhilai, Chhattisgarh, India. Specialises in braces & clear aligners (orthodontics) and general/cosmetic dentistry for the whole family. Serves patients from Bhilai, Durg and across Chhattisgarh (via orthodontic OPD in several towns).
+
+## Doctors
+- Dr. Shashank Katiyar — BDS, MDS (Orthodontics & Dentofacial Orthopaedics), 15+ years experience, graduate of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council (reg. no. CGDC/17/PG/265).
+- Dr. Lovepreet Katiyar — BDS, Cosmetic Dental Surgeon, 9+ years experience, graduate of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council (reg. no. CGDC/G/17/2556).
+
+## Key pages
+- [Home](https://dentocarebhilai.in/): overview, speciality, services, doctors, clinic photos, OPD cities, reviews, FAQ, appointment form.
+- [About Us](https://dentocarebhilai.in/about/): clinic story, credentials, registration numbers, why-choose-us, service area, doctor profiles, FAQ.
+- [Services](https://dentocarebhilai.in/services/): all dental treatments offered.
+- [Braces & Aligners](https://dentocarebhilai.in/braces-aligners-bhilai/): orthodontic speciality hub (clear aligners, metal braces, ceramic braces).
+- [Blog](https://dentocarebhilai.in/blog/): patient-education articles in Hinglish about dental topics relevant to Durg-Bhilai.
+- [Orthodontic OPD](https://dentocarebhilai.in/opd/): towns across Chhattisgarh where Dr. Shashank Katiyar holds OPD consultations.
+- [Book Appointment](https://dentocarebhilai.in/book-appointment/): online appointment request form.
+- [Contact](https://dentocarebhilai.in/contact/): address, map, phone, timings.
+
+## Location
+A16, Chouhan Town, Junwani, Bhilai, Chhattisgarh 490020, India.
