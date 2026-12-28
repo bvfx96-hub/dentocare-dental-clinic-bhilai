@@ -7,14 +7,14 @@
 - Dr. Lovepreet Katiyar — BDS, Cosmetic Dental Surgeon, 9+ years experience, registered with the Chhattisgarh Dental Council (reg. no. CGDC/G/17/2556).
 
 ## Key pages
-- [Home](https://dentocarebhilai.in/): overview, speciality, services, doctors, clinic photos, OPD cities, reviews, FAQ, appointment form.
-- [About Us](https://dentocarebhilai.in/about/): clinic story, credentials, registration numbers, why-choose-us, service area, doctor profiles, FAQ.
-- [Services](https://dentocarebhilai.in/services/): all dental treatments offered.
-- [Braces & Aligners](https://dentocarebhilai.in/braces-aligners-bhilai/): orthodontic speciality hub (clear aligners, metal braces, ceramic braces).
-- [Blog](https://dentocarebhilai.in/blog/): patient-education articles in Hinglish about dental topics relevant to Durg-Bhilai.
-- [Orthodontic OPD](https://dentocarebhilai.in/opd/): towns across Chhattisgarh where Dr. Shashank Katiyar holds OPD consultations.
-- [Book Appointment](https://dentocarebhilai.in/book-appointment/): online appointment request form.
-- [Contact](https://dentocarebhilai.in/contact/): address, map, phone, timings.
+- [Home](https://www.dentocarebhilai.in/): overview, speciality, services, doctors, clinic photos, OPD cities, reviews, FAQ, appointment form.
+- [About Us](https://www.dentocarebhilai.in/about/): clinic story, credentials, registration numbers, why-choose-us, service area, doctor profiles, FAQ.
+- [Services](https://www.dentocarebhilai.in/services/): all dental treatments offered.
+- [Braces & Aligners](https://www.dentocarebhilai.in/braces-aligners-bhilai/): orthodontic speciality hub (clear aligners, metal braces, ceramic braces).
+- [Blog](https://www.dentocarebhilai.in/blog/): patient-education articles in Hinglish about dental topics relevant to Durg-Bhilai.
+- [Orthodontic OPD](https://www.dentocarebhilai.in/opd/): towns across Chhattisgarh where Dr. Shashank Katiyar holds OPD consultations.
+- [Book Appointment](https://www.dentocarebhilai.in/book-appointment/): online appointment request form.
+- [Contact](https://www.dentocarebhilai.in/contact/): address, map, phone, timings.
 
 ## Location
 A16, Chouhan Town, Junwani, Bhilai, Chhattisgarh 490020, India.
