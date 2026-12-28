@@ -38,17 +38,31 @@
     });
   });
 
+  // Google Tag Manager (analytics), loaded only once the user accepts the cookie banner.
+  function loadAnalytics(){
+    if (window.__dentocareGtmLoaded) return;
+    window.__dentocareGtmLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PRX3W2KP';
+    document.head.appendChild(s);
+  }
+
   // Cookie banner
   try {
     var banner = document.getElementById('cookieBanner');
+    var choice = localStorage.getItem('dentocare_cookie_choice');
+    if (choice === 'accepted') { loadAnalytics(); }
     if (banner) {
-      var choice = localStorage.getItem('dentocare_cookie_choice');
       if (!choice) { banner.hidden = false; }
       var accept = document.getElementById('cookieAccept');
       var reject = document.getElementById('cookieReject');
       if (accept) accept.addEventListener('click', function(){
         localStorage.setItem('dentocare_cookie_choice', 'accepted');
         banner.hidden = true;
+        loadAnalytics();
       });
       if (reject) reject.addEventListener('click', function(){
         localStorage.setItem('dentocare_cookie_choice', 'rejected');
