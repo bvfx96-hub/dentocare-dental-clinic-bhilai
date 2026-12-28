@@ -77,26 +77,36 @@
     }).catch(function(){ /* not signed in, or capability unavailable here */ });
   })();
 
-  // Best-effort: also log a submitted form into the shared admin dashboard
-  // (db capability). This only succeeds for a signed-in clinic team member
-  // (owner/editor) -- it is a team log, not how the public booking request
-  // reaches the clinic. The WhatsApp message below is what actually notifies
-  // the clinic for every visitor, signed in or not.
+  // Best-effort: also log a submitted form into the admin dashboard, so the
+  // clinic has a record beyond the WhatsApp message. Two storage backends are
+  // tried, whichever is available on this deployment -- neither failing stops
+  // the WhatsApp message above, which is what actually notifies the clinic.
   function logBookingToDb(fields, formName){
+    // Claude artifact link: Claude's own built-in database (owner/editor only).
     try {
-      if (!window.claude || !window.claude.use) return;
-      window.claude.use('db').then(function(db){
-        if (!db) return;
-        var id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-        return db.doc('bookings/' + id).set({
-          fields: fields,
-          form: formName || 'unknown',
-          page: location.pathname,
-          status: 'new',
-          submittedAt: new Date().toISOString()
-        });
-      }).catch(function(){ /* not signed in / not permitted here -- fine, WhatsApp still sent */ });
-    } catch (e) { /* db capability unavailable in this view */ }
+      if (window.claude && window.claude.use) {
+        window.claude.use('db').then(function(db){
+          if (!db) return;
+          var id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          return db.doc('bookings/' + id).set({
+            fields: fields,
+            form: formName || 'unknown',
+            page: location.pathname,
+            status: 'new',
+            submittedAt: new Date().toISOString()
+          });
+        }).catch(function(){});
+      }
+    } catch (e) { /* capability unavailable in this view */ }
+
+    // Self-hosted (Vercel) copy: our own /api/bookings serverless endpoint.
+    try {
+      fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: fields, form: formName || 'unknown', page: location.pathname })
+      }).catch(function(){});
+    } catch (e) { /* fetch unavailable or endpoint not deployed here */ }
   }
 
   // Generic appointment/contact form -> builds a prefilled WhatsApp message

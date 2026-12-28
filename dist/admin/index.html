@@ -51,11 +51,16 @@
   </div>
 
   <div id="checkingMsg" class="status-msg info">Checking your access&hellip;</div>
-  <div id="deniedMsg" class="status-msg warn" style="display:none;">
-    This admin area is only visible to the clinic account that owns this page. If you are the clinic owner, make sure you are signed in to Claude with that account. Patients should use the public <a href="../book-appointment/">Book Appointment</a> page instead.
-  </div>
   <div id="noDbMsg" class="status-msg warn" style="display:none;">
     This dashboard could not reach the shared database from your browser right now. Try reloading the page. (Note: this log only ever records bookings submitted by someone signed in as the clinic owner or an invited editor &mdash; it does not capture every anonymous visitor to the public site. WhatsApp remains the real-time channel for patient enquiries.)
+  </div>
+
+  <div id="loginBox" class="form-card" style="display:none;max-width:420px;">
+    <h3>Admin Login</h3>
+    <p class="footer-note" style="color:var(--ink-500);">This link isn&rsquo;t opened from the Claude dashboard, so enter the clinic admin password to see appointment requests.</p>
+    <div class="field"><label for="adminPasswordInput">Password</label><input id="adminPasswordInput" type="password"></div>
+    <button class="btn btn-primary" id="adminLoginBtn" type="button">Unlock</button>
+    <p id="loginMsg" class="footer-note" style="color:var(--pink-600);margin-top:10px;"></p>
   </div>
 
   <div id="adminContent" style="display:none;">
@@ -120,36 +125,128 @@
     });
   });
 
+  var ADMIN_API = "/api/bookings";
+  var adminPassword = null;
+
   async function init(){
-    if (!window.claude || !window.claude.use) {
-      document.getElementById("checkingMsg").style.display = "none";
-      document.getElementById("deniedMsg").style.display = "block";
-      return;
+    if (window.claude && window.claude.use) {
+      var user, db;
+      try {
+        user = await window.claude.use("user");
+        db = await window.claude.use("db");
+      } catch (e) { /* fall through to null handling below */ }
+
+      var isOwner = false;
+      try { isOwner = !!(user && await user.isOwner()); } catch (e) { isOwner = false; }
+
+      if (isOwner) {
+        document.getElementById("checkingMsg").style.display = "none";
+        if (!db) {
+          document.getElementById("noDbMsg").style.display = "block";
+          return;
+        }
+        document.getElementById("adminContent").style.display = "block";
+        loadBookings(db);
+        loadPosts(db);
+        wireBlogForm(db);
+        return;
+      }
     }
-    var user, db;
-    try {
-      user = await window.claude.use("user");
-      db = await window.claude.use("db");
-    } catch (e) { /* fall through to null handling below */ }
 
-    var isOwner = false;
-    try { isOwner = !!(user && await user.isOwner()); } catch (e) { isOwner = false; }
-
+    // Not the signed-in Claude owner here (e.g. the self-hosted Vercel copy,
+    // or this link opened without being signed in) -- fall back to a
+    // password-gated view of the /api/bookings log instead.
     document.getElementById("checkingMsg").style.display = "none";
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("adminLoginBtn").addEventListener("click", tryLogin);
+    document.getElementById("adminPasswordInput").addEventListener("keydown", function(e){
+      if (e.key === "Enter") tryLogin();
+    });
+    var saved = sessionStorage.getItem("dc_admin_pw");
+    if (saved) { adminPassword = saved; attemptLoadWithPassword(); }
+  }
 
-    if (!isOwner) {
-      document.getElementById("deniedMsg").style.display = "block";
+  function tryLogin(){
+    var pw = document.getElementById("adminPasswordInput").value.trim();
+    if (!pw) return;
+    adminPassword = pw;
+    attemptLoadWithPassword();
+  }
+
+  function attemptLoadWithPassword(){
+    var msg = document.getElementById("loginMsg");
+    msg.textContent = "Checking\u2026";
+    fetch(ADMIN_API, { headers: { "X-Admin-Password": adminPassword } })
+      .then(function(r){
+        if (r.status === 401) { throw new Error("wrong"); }
+        if (!r.ok) { throw new Error("down"); }
+        return r.json();
+      })
+      .then(function(data){
+        sessionStorage.setItem("dc_admin_pw", adminPassword);
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("adminContent").style.display = "block";
+        var blogTab = document.querySelector('[data-tab="blog"]');
+        if (blogTab) blogTab.style.display = "none"; // blog editing stays Claude-link-only
+        renderFetchBookings(data.bookings || []);
+      })
+      .catch(function(e){
+        msg.textContent = e.message === "wrong"
+          ? "Wrong password."
+          : "Could not reach the booking server (is it deployed and connected to a database yet?).";
+      });
+  }
+
+  function renderFetchBookings(bookings){
+    var list = document.getElementById("bookingsList");
+    list.innerHTML = "";
+    if (!bookings.length) {
+      list.innerHTML = '<div class="admin-empty">No bookings logged yet.</div>';
       return;
     }
-    if (!db) {
-      document.getElementById("noDbMsg").style.display = "block";
-      return;
-    }
+    bookings.forEach(function(b){
+      var row = document.createElement("div");
+      row.className = "booking-row";
 
-    document.getElementById("adminContent").style.display = "block";
-    loadBookings(db);
-    loadPosts(db);
-    wireBlogForm(db);
+      var top = document.createElement("div");
+      top.className = "booking-row-top";
+      var meta = document.createElement("div");
+      meta.className = "booking-meta";
+      meta.textContent = formatWhen(b.submittedAt) + "  \u00b7  from " + (b.form || "site") + "  \u00b7  " + (b.page || "");
+      var select = document.createElement("select");
+      select.className = "status-select";
+      ["new", "contacted", "done"].forEach(function(s){
+        var opt = document.createElement("option");
+        opt.value = s; opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+        if ((b.status || "new") === s) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", function(){
+        fetch(ADMIN_API, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "X-Admin-Password": adminPassword },
+          body: JSON.stringify({ id: b.id, status: select.value })
+        }).catch(function(){});
+      });
+      top.appendChild(meta);
+      top.appendChild(select);
+
+      var fieldsWrap = document.createElement("div");
+      fieldsWrap.className = "booking-fields";
+      var fields = b.fields || {};
+      Object.keys(fields).forEach(function(k){
+        var d = document.createElement("div");
+        var bEl = document.createElement("b");
+        bEl.textContent = k + ": ";
+        d.appendChild(bEl);
+        d.appendChild(document.createTextNode(fields[k]));
+        fieldsWrap.appendChild(d);
+      });
+
+      row.appendChild(top);
+      row.appendChild(fieldsWrap);
+      list.appendChild(row);
+    });
   }
 
   function formatWhen(iso){
