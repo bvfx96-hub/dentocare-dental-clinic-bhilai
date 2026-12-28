@@ -45,6 +45,10 @@ p{margin:0 0 1em;color:var(--ink-700);}
 a{color:var(--teal-700);text-decoration:none;}
 img{max-width:100%;height:auto;display:block;}
 ul{padding-left:1.2em;color:var(--ink-700);}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{position:relative;padding-left:1.7em;margin-bottom:10px;}
+.check-list li:before{content:"\2713";position:absolute;left:0;top:0;color:var(--teal);font-weight:800;}
+.service-tagline{font-style:italic;color:var(--pink-600);margin:-4px 0 14px;}
 li{margin-bottom:.4em;}
 .wrap{max-width:var(--container);margin:0 auto;padding:0 20px;}
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--teal-700);color:#fff;padding:10px 16px;border-radius:0 0 8px 0;z-index:200;}
