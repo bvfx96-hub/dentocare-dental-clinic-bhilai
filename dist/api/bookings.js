@@ -1,5 +1,7 @@
-const { kv } = require('@vercel/kv');
+const { Redis } = require('@upstash/redis');
 const crypto = require('crypto');
+
+const kv = Redis.fromEnv();
 
 function checkAuth(req) {
   const password = req.headers['x-admin-password'] || (req.query && req.query.password);
