@@ -8,17 +8,15 @@ DOCTORS = [
         "qualification": "BDS, MDS (Orthodontics &amp; Dentofacial Orthopaedics)",
         "role": "Orthodontist &amp; Co-founder",
         "experience": "15+ years",
-        "college": "Rungta College of Dental Sciences and Research",
         "reg_no": "CGDC/17/PG/265",
         "icon": "fa-tooth",
         "photo": "dr-shashank-portrait.webp",
         "bio": (
             "Dr. Shashank Katiyar is a BDS, MDS-qualified Orthodontist with 15+ years of experience, and "
-            "the co-founder of Dentocare Dental Clinic in Junwani, Bhilai. A graduate of Rungta College of "
-            "Dental Sciences and Research, his practice focuses on braces, clear (invisible) aligners and "
-            "correcting bite and jaw alignment issues in children and adults. He also runs orthodontic OPD "
-            "consultations across several towns in Chhattisgarh so that patients outside Bhilai&ndash;Durg do "
-            "not have to travel for every visit."
+            "the co-founder of Dentocare Dental Clinic in Junwani, Bhilai. His practice focuses on braces, "
+            "clear (invisible) aligners and correcting bite and jaw alignment issues in children and adults. "
+            "He also runs orthodontic OPD consultations across several towns in Chhattisgarh so that patients "
+            "outside Bhilai&ndash;Durg do not have to travel for every visit."
         ),
         "focus": [
             "Braces (metal &amp; ceramic) and clear aligners",
@@ -32,16 +30,14 @@ DOCTORS = [
         "qualification": "BDS",
         "role": "Cosmetic Dental Surgeon &amp; Co-founder",
         "experience": "9+ years",
-        "college": "Rungta College of Dental Sciences and Research",
         "reg_no": "CGDC/G/17/2556",
         "icon": "fa-tooth",
         "photo": "dr-lovepreet-portrait.webp",
         "bio": (
             "Dr. Lovepreet Katiyar is a BDS-qualified Cosmetic Dental Surgeon with 9+ years of experience, "
-            "a graduate of Rungta College of Dental Sciences and Research, and co-founder of Dentocare Dental "
-            "Clinic. She handles general and cosmetic dentistry for the whole family &mdash; from fillings, "
-            "root canal, crowns and tooth whitening to smile design and kids' dental care &mdash; with an "
-            "emphasis on gentle, anxiety-free treatment."
+            "and co-founder of Dentocare Dental Clinic. She handles general and cosmetic dentistry for the "
+            "whole family &mdash; from fillings, root canal, crowns and tooth whitening to smile design and "
+            "kids' dental care &mdash; with an emphasis on gentle, anxiety-free treatment."
         ),
         "focus": [
             "Smile design, whitening &amp; cosmetic dentistry",

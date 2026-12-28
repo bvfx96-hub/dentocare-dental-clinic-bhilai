@@ -173,7 +173,7 @@ def gen_home():
     <div>
       <span class="eyebrow"><i class="fa-solid fa-book-open"></i> About Us</span>
       <h2>A Family Dental Practice for Bhilai, Durg &amp; Chhattisgarh</h2>
-      <p>Dentocare Dental Clinic was founded in Junwani, Bhilai by Dr. Shashank Katiyar (BDS, MDS Orthodontics &amp; Dentofacial Orthopaedics, 15+ yrs, reg. no. CGDC/17/PG/265) and Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon, 9+ yrs, reg. no. CGDC/G/17/2556) &mdash; both graduates of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council.</p>
+      <p>Dentocare Dental Clinic was founded in Junwani, Bhilai by Dr. Shashank Katiyar (BDS, MDS Orthodontics &amp; Dentofacial Orthopaedics, 15+ yrs, reg. no. CGDC/17/PG/265) and Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon, 9+ yrs, reg. no. CGDC/G/17/2556) &mdash; both registered with the Chhattisgarh Dental Council.</p>
       <p>Beyond Bhilai and Durg, Dr. Shashank also runs orthodontic OPD consultations across several Chhattisgarh towns, so specialist braces and aligner care is never too far away.</p>
       <a class="btn btn-outline" href="about/"><i class="fa-solid fa-arrow-right"></i> Read Our Full Story</a>
     </div>
@@ -356,7 +356,6 @@ def gen_home():
             "sameAs": [SOCIAL["instagram"], SOCIAL["facebook"], SOCIAL["youtube"]],
             "employee": [{
                 "@type": "Physician", "name": d["name"], "medicalSpecialty": d["role"],
-                "alumniOf": {"@type": "CollegeOrUniversity", "name": d["college"]},
                 "hasCredential": {
                     "@type": "EducationalOccupationalCredential",
                     "credentialCategory": d["qualification"],
@@ -835,13 +834,13 @@ def gen_about():
 
     about_faqs = [
         ("Is Dentocare Dental Clinic a registered dental clinic in Chhattisgarh?",
-         "Yes. Both treating dentists are registered with the Chhattisgarh Dental Council &mdash; Dr. Shashank Katiyar (reg. no. CGDC/17/PG/265) and Dr. Lovepreet Katiyar (reg. no. CGDC/G/17/2556), both graduates of Rungta College of Dental Sciences and Research."),
+         "Yes. Both treating dentists are registered with the Chhattisgarh Dental Council &mdash; Dr. Shashank Katiyar (reg. no. CGDC/17/PG/265) and Dr. Lovepreet Katiyar (reg. no. CGDC/G/17/2556)."),
         ("Where exactly is Dentocare Dental Clinic located?",
          "The clinic is in Junwani, Bhilai, Chhattisgarh, a few minutes from Durg and easily reachable from across the Bhilai&ndash;Durg twin-city area. The exact address, map link and directions are on our <a href=\"%scontact/\">Contact page</a>." % rp),
         ("Do you only treat patients from Bhilai, or from all over Chhattisgarh?",
          "We treat patients from Bhilai and Durg every day, and Dr. Shashank Katiyar also holds orthodontic OPD consultations in several other Chhattisgarh towns &mdash; including Rajnandgaon, Balod, Bemetara, Khairagarh, Chhuikhadan, Dhamdha, Janjgir&ndash;Champa and Jagdalpur &mdash; so patients from across the state do not need to travel to Bhilai for every visit."),
         ("What qualifications do the doctors at Dentocare have?",
-         "Dr. Shashank Katiyar holds a BDS and an MDS in Orthodontics &amp; Dentofacial Orthopaedics with 15+ years of experience. Dr. Lovepreet Katiyar holds a BDS with 9+ years of experience in cosmetic and general dentistry. Both are graduates of Rungta College of Dental Sciences and Research."),
+         "Dr. Shashank Katiyar holds a BDS and an MDS in Orthodontics &amp; Dentofacial Orthopaedics with 15+ years of experience. Dr. Lovepreet Katiyar holds a BDS with 9+ years of experience in cosmetic and general dentistry. Both are registered with the Chhattisgarh Dental Council."),
         ("What are the clinic&rsquo;s timings and how do I book an appointment?",
          "Dentocare is open Monday to Saturday, 10:00 AM&ndash;1:00 PM and 5:00 PM&ndash;8:30 PM (Sunday hours and holidays: please call to confirm). You can book instantly via our <a href=\"%sbook-appointment/\">online appointment form</a> or by calling/WhatsApping us directly." % rp),
         ("What dental treatments does Dentocare Dental Clinic offer?",
@@ -864,7 +863,7 @@ def gen_about():
     <div>
       <div class="eyebrow"><i class="fa-solid fa-book-open"></i> Our Story</div>
       <h2>Dentistry for the whole Bhilai&ndash;Durg family, grounded in Chhattisgarh</h2>
-      <p>Dentocare Dental Clinic was founded in Junwani, Bhilai by Dr. Shashank Katiyar and Dr. Lovepreet Katiyar &mdash; both graduates of Rungta College of Dental Sciences and Research &mdash; with a simple goal: bring specialist-level orthodontic and cosmetic dental care, close to home, to families across Bhilai, Durg and the smaller towns of Chhattisgarh that often have to travel long distances for quality dental treatment.</p>
+      <p>Dentocare Dental Clinic was founded in Junwani, Bhilai by Dr. Shashank Katiyar and Dr. Lovepreet Katiyar with a simple goal: bring specialist-level orthodontic and cosmetic dental care, close to home, to families across Bhilai, Durg and the smaller towns of Chhattisgarh that often have to travel long distances for quality dental treatment.</p>
       <p>Today the clinic combines an MDS-qualified Orthodontist and a Cosmetic Dental Surgeon under one roof, backed by digital X-ray, sterilised instruments and a calm, kid-friendly environment &mdash; so a whole family, from a child&rsquo;s first check-up to a grandparent&rsquo;s dentures, can be treated at one trusted clinic in Bhilai.</p>
     </div>
   </div>
@@ -878,7 +877,6 @@ def gen_about():
         <dt>Clinic name</dt><dd>Dentocare Dental Clinic</dd>
         <dt>Doctors</dt><dd>Dr. Shashank Katiyar (BDS, MDS Orthodontics &amp; Dentofacial Orthopaedics &mdash; 15+ yrs) &amp; Dr. Lovepreet Katiyar (BDS, Cosmetic Dental Surgeon &mdash; 9+ yrs)</dd>
         <dt>Registration no.</dt><dd>Dr. Shashank Katiyar: CGDC/17/PG/265 &middot; Dr. Lovepreet Katiyar: CGDC/G/17/2556 (Chhattisgarh Dental Council)</dd>
-        <dt>College</dt><dd>Rungta College of Dental Sciences and Research</dd>
         <dt>Address</dt><dd>%(addr)s</dd>
         <dt>Phone</dt><dd><a href="tel:%(tel)s">%(phone)s</a></dd>
         <dt>Timings</dt><dd>Mon&ndash;Sat: 10:00 AM&ndash;1:00 PM &amp; 5:00 PM&ndash;8:30 PM (Sunday: please call to confirm)</dd>
@@ -952,7 +950,6 @@ def gen_about():
                           "areaServed": ["Bhilai", "Durg", "Chhattisgarh"] + [name for name, slug in OPD_CITIES],
                           "employee": [{
                               "@type": "Physician", "name": d["name"], "medicalSpecialty": d["role"],
-                              "alumniOf": {"@type": "CollegeOrUniversity", "name": d["college"]},
                               "hasCredential": {
                                   "@type": "EducationalOccupationalCredential",
                                   "credentialCategory": d["qualification"],
@@ -992,7 +989,6 @@ def gen_about():
         <dt>Qualification</dt><dd>%(qual)s</dd>
         <dt>Role</dt><dd>%(role)s</dd>
         <dt>Registration no.</dt><dd>%(reg_no)s (Chhattisgarh Dental Council)</dd>
-        <dt>College</dt><dd>%(college)s</dd>
         <dt>Experience</dt><dd>%(experience)s</dd>
         <dt>Clinic</dt><dd>Dentocare Dental Clinic, Junwani, Bhilai</dd>
       </dl>
@@ -1011,7 +1007,7 @@ def gen_about():
             "crumb": breadcrumb_html([("Home", ""), ("About / Doctors", "about/"), (d["name"], "")], rp2),
             "name": d["name"], "qual": d["qualification"], "role": d["role"], "icon": d["icon"], "bio": d["bio"],
             "focus": "".join("<li>%s</li>" % f for f in d["focus"]), "rp": rp2, "wa": PHONE_WA,
-            "experience": d["experience"], "photo": d["photo"], "college": d["college"], "reg_no": d["reg_no"],
+            "experience": d["experience"], "photo": d["photo"], "reg_no": d["reg_no"],
         }
         html2 = base_page(2, "%s (%s) | Dentocare Dental Clinic" % (d["name"], d["qualification"]),
                            "%s, %s at Dentocare Dental Clinic, Junwani, Bhilai. %s" % (d["name"], d["qualification"], d["role"]),
@@ -1020,7 +1016,6 @@ def gen_about():
                                "@context": "https://schema.org", "@type": "Physician",
                                "name": d["name"], "medicalSpecialty": d["role"],
                                "image": "https://%s/images/%s" % (SITE, d["photo"]),
-                               "alumniOf": {"@type": "CollegeOrUniversity", "name": d["college"]},
                                "hasCredential": {
                                    "@type": "EducationalOccupationalCredential",
                                    "credentialCategory": d["qualification"],
@@ -1029,7 +1024,7 @@ def gen_about():
                                },
                                "worksFor": {"@type": "MedicalClinic", "name": CLINIC_NAME, "url": "https://%s/" % SITE},
                            }],
-                           search_meta="Individual profile page for %s, a %s (reg. no. %s, Chhattisgarh Dental Council, graduate of %s) at a Bhilai dental clinic, with a short bio, focus areas and a facts box." % (d["name"], d["qualification"], d["reg_no"], d["college"]))
+                           search_meta="Individual profile page for %s, a %s (reg. no. %s, Chhattisgarh Dental Council) at a Bhilai dental clinic, with a short bio, focus areas and a facts box." % (d["name"], d["qualification"], d["reg_no"]))
         write_page("about/%s" % d["slug"], html2)
 
 gen_about()
@@ -1628,8 +1623,8 @@ Sitemap: https://%s/sitemap.xml
 > Family dental clinic in Junwani, Bhilai, Chhattisgarh, India. Specialises in braces & clear aligners (orthodontics) and general/cosmetic dentistry for the whole family. Serves patients from Bhilai, Durg and across Chhattisgarh (via orthodontic OPD in several towns).
 
 ## Doctors
-- Dr. Shashank Katiyar — BDS, MDS (Orthodontics & Dentofacial Orthopaedics), 15+ years experience, graduate of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council (reg. no. CGDC/17/PG/265).
-- Dr. Lovepreet Katiyar — BDS, Cosmetic Dental Surgeon, 9+ years experience, graduate of Rungta College of Dental Sciences and Research, registered with the Chhattisgarh Dental Council (reg. no. CGDC/G/17/2556).
+- Dr. Shashank Katiyar — BDS, MDS (Orthodontics & Dentofacial Orthopaedics), 15+ years experience, registered with the Chhattisgarh Dental Council (reg. no. CGDC/17/PG/265).
+- Dr. Lovepreet Katiyar — BDS, Cosmetic Dental Surgeon, 9+ years experience, registered with the Chhattisgarh Dental Council (reg. no. CGDC/G/17/2556).
 
 ## Key pages
 - [Home](https://%(site)s/): overview, speciality, services, doctors, clinic photos, OPD cities, reviews, FAQ, appointment form.
