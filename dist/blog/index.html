@@ -257,21 +257,41 @@
     if (id && postsCache[id]) showSinglePost(id); else showList();
   });
 
+  function afterPostsLoaded(count){
+    if (count) moreSec.style.display = '';
+    var id = location.hash.replace('#', '');
+    if (id) showSinglePost(id);
+  }
+
   (async function(){
+    // Claude artifact link: posts written via the owner's admin panel there.
     try {
-      if (!window.claude || !window.claude.use) return;
-      var db = await window.claude.use('db');
-      if (!db) return;
-      var snap = await db.collection('blogPosts').where('status', '==', 'published').orderBy('date', 'desc').get();
-      snap.docs.forEach(function(doc){
-        var post = doc.data();
-        postsCache[doc.id] = post;
-        grid.appendChild(renderCard(doc.id, post));
+      if (window.claude && window.claude.use) {
+        var db = await window.claude.use('db');
+        if (db) {
+          var snap = await db.collection('blogPosts').where('status', '==', 'published').orderBy('date', 'desc').get();
+          snap.docs.forEach(function(doc){
+            var post = doc.data();
+            postsCache[doc.id] = post;
+            grid.appendChild(renderCard(doc.id, post));
+          });
+          afterPostsLoaded(snap.docs.length);
+          return;
+        }
+      }
+    } catch (e) { /* fall through to the self-hosted API below */ }
+
+    // Self-hosted (Vercel) copy: posts written via the password-gated admin panel.
+    try {
+      var r = await fetch('/api/posts');
+      if (!r.ok) return;
+      var data = await r.json();
+      (data.posts || []).forEach(function(post){
+        postsCache[post.slug] = post;
+        grid.appendChild(renderCard(post.slug, post));
       });
-      if (snap.docs.length) moreSec.style.display = '';
-      var id = location.hash.replace('#', '');
-      if (id) showSinglePost(id);
-    } catch (e) { /* db unavailable for this viewer -- static posts above still show */ }
+      afterPostsLoaded((data.posts || []).length);
+    } catch (e) { /* API unavailable for this viewer -- static posts above still show */ }
   })();
 })();
 </script>

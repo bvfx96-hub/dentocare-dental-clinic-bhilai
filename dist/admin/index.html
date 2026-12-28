@@ -126,6 +126,7 @@
   });
 
   var ADMIN_API = "/api/bookings";
+  var POSTS_API = "/api/posts";
   var adminPassword = null;
 
   async function init(){
@@ -186,9 +187,9 @@
         sessionStorage.setItem("dc_admin_pw", adminPassword);
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("adminContent").style.display = "block";
-        var blogTab = document.querySelector('[data-tab="blog"]');
-        if (blogTab) blogTab.style.display = "none"; // blog editing stays Claude-link-only
         renderFetchBookings(data.bookings || []);
+        loadPostsFetch();
+        wireBlogFormFetch();
       })
       .catch(function(e){
         msg.textContent = e.message === "wrong"
@@ -416,6 +417,108 @@
     }).catch(function(){
       list.innerHTML = '<div class="admin-empty">Could not load posts right now.</div>';
     });
+  }
+
+  function wireBlogFormFetch(){
+    document.getElementById("postSlug").addEventListener("input", function(){ this.dataset.manual = "1"; });
+    document.getElementById("postTitle").addEventListener("input", function(){
+      var slugEl = document.getElementById("postSlug");
+      if (!slugEl.dataset.manual) slugEl.value = slugify(this.value);
+    });
+    document.getElementById("cancelEditBtn").addEventListener("click", function(){ resetForm(); });
+
+    document.getElementById("savePostBtn").addEventListener("click", function(){
+      var title = document.getElementById("postTitle").value.trim();
+      var slug = slugify(document.getElementById("postSlug").value || title);
+      var excerpt = document.getElementById("postExcerpt").value.trim();
+      var body = document.getElementById("postBody").value.trim();
+      var status = document.getElementById("postStatus").value;
+      var msg = document.getElementById("postSaveMsg");
+      if (!title || !slug || !body) {
+        msg.textContent = "Please fill in at least a title and the article body.";
+        return;
+      }
+      fetch(POSTS_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Password": adminPassword },
+        body: JSON.stringify({ title: title, slug: slug, excerpt: excerpt, body: body, status: status, editingId: editingId })
+      }).then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+        .then(function(){
+          msg.textContent = "Saved. " + (status === "published" ? "It is now live on the public Blog page." : "Saved as a draft (not shown publicly).");
+          resetForm();
+          loadPostsFetch();
+        })
+        .catch(function(){ msg.textContent = "Could not save this post right now."; });
+    });
+  }
+
+  function loadPostsFetch(){
+    var list = document.getElementById("postsList");
+    fetch(POSTS_API, { headers: { "X-Admin-Password": adminPassword } })
+      .then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+      .then(function(data){
+        var posts = data.posts || [];
+        list.innerHTML = "";
+        if (!posts.length) {
+          list.innerHTML = '<div class="admin-empty">No posts written from here yet.</div>';
+          return;
+        }
+        posts.forEach(function(p){
+          var row = document.createElement("div");
+          row.className = "post-row";
+
+          var left = document.createElement("div");
+          var h4 = document.createElement("h4");
+          h4.textContent = p.title || p.slug;
+          var small = document.createElement("div");
+          small.className = "footer-note";
+          small.style.color = "var(--ink-500)";
+          small.textContent = (p.date || "") + "  \u00b7  " + (p.status === "draft" ? "Draft" : "Published");
+          left.appendChild(h4); left.appendChild(small);
+
+          var actions = document.createElement("div");
+          actions.className = "post-actions";
+          var editBtn = document.createElement("button");
+          editBtn.className = "btn btn-outline btn-sm"; editBtn.type = "button"; editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", function(){
+            editingId = p.slug;
+            document.getElementById("blogFormTitle").textContent = "Edit Post";
+            document.getElementById("postTitle").value = p.title || "";
+            document.getElementById("postSlug").value = p.slug;
+            document.getElementById("postSlug").dataset.manual = "1";
+            document.getElementById("postExcerpt").value = p.excerpt || "";
+            document.getElementById("postBody").value = p.body || "";
+            document.getElementById("postStatus").value = p.status || "published";
+            document.getElementById("cancelEditBtn").style.display = "";
+            window.scrollTo(0,0);
+            document.querySelector('[data-tab="blog"]').click();
+          });
+
+          var delBtn = document.createElement("button");
+          delBtn.className = "btn btn-outline btn-sm"; delBtn.type = "button"; delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", function(){
+            if (delBtn.dataset.confirm !== "1") {
+              delBtn.dataset.confirm = "1";
+              delBtn.textContent = "Confirm delete?";
+              setTimeout(function(){ delBtn.dataset.confirm = ""; delBtn.textContent = "Delete"; }, 4000);
+              return;
+            }
+            fetch(POSTS_API + "?slug=" + encodeURIComponent(p.slug), {
+              method: "DELETE",
+              headers: { "X-Admin-Password": adminPassword }
+            }).then(function(){ loadPostsFetch(); }).catch(function(){});
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(left);
+          row.appendChild(actions);
+          list.appendChild(row);
+        });
+      })
+      .catch(function(){
+        list.innerHTML = '<div class="admin-empty">Could not load posts right now.</div>';
+      });
   }
 
   init();
