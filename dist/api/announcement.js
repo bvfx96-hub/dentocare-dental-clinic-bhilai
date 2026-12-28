@@ -27,6 +27,7 @@ module.exports = async (req, res) => {
         active: !!(data && data.active),
         text: (data && data.text) || '',
         link: (data && data.link) || '',
+        image: (data && data.image) || '',
         updatedAt: (data && data.updatedAt) || '',
       });
       return;
@@ -34,10 +35,15 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST') {
       if (!checkAuth(req)) { res.status(401).json({ ok: false, error: 'Unauthorized' }); return; }
-      const { text, link, active } = req.body || {};
+      const { text, link, active, image } = req.body || {};
+      if (image && (typeof image !== 'string' || image.length > 700000)) {
+        res.status(400).json({ ok: false, error: 'Image is too large. Please use an image under 500 KB.' });
+        return;
+      }
       const data = {
         text: (text || '').slice(0, 200),
         link: (link || '').slice(0, 300),
+        image: image || '',
         active: !!active,
         updatedAt: new Date().toISOString(),
       };

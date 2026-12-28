@@ -55,6 +55,7 @@ li{margin-bottom:.4em;}
 .offer-banner{position:relative;background:var(--teal-900);color:#fff;text-align:center;padding:10px 44px;font-size:.85rem;font-weight:600;}
 .offer-banner-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;}
 .offer-banner-link{color:#fff;text-decoration:underline;font-weight:700;white-space:nowrap;}
+.offer-banner-image{height:22px;width:auto;border-radius:4px;display:block;}
 .offer-banner-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;padding:6px;opacity:.8;}
 .offer-banner-close:hover{opacity:1;}
 @media (max-width:600px){.offer-banner{padding:9px 38px;font-size:.78rem;}}

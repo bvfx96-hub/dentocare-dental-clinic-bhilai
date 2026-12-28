@@ -63,6 +63,7 @@
     if (!box) return;
     var textEl = document.getElementById('offerBannerText');
     var linkEl = document.getElementById('offerBannerLink');
+    var imageEl = document.getElementById('offerBannerImage');
     var closeBtn = document.getElementById('offerBannerClose');
 
     function show(data){
@@ -71,6 +72,7 @@
       try { if (localStorage.getItem(dismissKey)) return; } catch (e) {}
       textEl.textContent = data.text;
       if (data.link) { linkEl.href = data.link; linkEl.style.display = ''; }
+      if (data.image && imageEl) { imageEl.src = data.image; imageEl.style.display = ''; }
       box.style.display = '';
       if (closeBtn) closeBtn.addEventListener('click', function(){
         box.style.display = 'none';

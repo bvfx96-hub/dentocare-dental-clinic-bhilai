@@ -128,6 +128,14 @@
         <p class="footer-note" style="color:var(--ink-500);">Shows as a thin strip above the header on every page, e.g. for a festive offer or a timing change. Leave it off when there is nothing to announce.</p>
         <div class="field"><label for="announceText">Banner text</label><textarea id="announceText" rows="2" maxlength="200" placeholder="e.g. Diwali Offer: 10% off on clear aligners, book before 15th Nov"></textarea></div>
         <div class="field"><label for="announceLink">Link (optional, e.g. ../braces-aligners-bhilai/)</label><input id="announceLink" type="text" placeholder="optional"></div>
+        <div class="field"><label for="announceImage">Icon/Image (optional, under 500 KB)</label>
+          <input id="announceImage" type="file" accept="image/*">
+          <div id="announceImagePreviewWrap" style="margin-top:10px;display:none;">
+            <img id="announceImagePreview" style="max-height:48px;border-radius:8px;display:block;">
+            <button class="btn btn-outline btn-sm" id="removeAnnounceImageBtn" type="button" style="margin-top:8px;">Remove image</button>
+          </div>
+          <p id="announceImageMsg" class="footer-note" style="color:var(--pink-600);margin-top:6px;"></p>
+        </div>
         <div class="field" style="display:flex;align-items:center;gap:10px;">
           <input type="checkbox" id="announceActive" style="width:auto;">
           <label for="announceActive" style="margin:0;">Show this banner on the live site</label>
@@ -662,10 +670,46 @@
     });
   }
 
+  var currentAnnounceImage = null;
+
+  function wireAnnounceImageInput(){
+    var input = document.getElementById("announceImage");
+    var preview = document.getElementById("announceImagePreview");
+    var previewWrap = document.getElementById("announceImagePreviewWrap");
+    var msg = document.getElementById("announceImageMsg");
+    var removeBtn = document.getElementById("removeAnnounceImageBtn");
+
+    input.addEventListener("change", function(){
+      msg.textContent = "";
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 500 * 1024) {
+        msg.textContent = "Image is too large (" + Math.round(file.size / 1024) + " KB). Please use an image under 500 KB.";
+        input.value = "";
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(){
+        currentAnnounceImage = reader.result;
+        preview.src = currentAnnounceImage;
+        previewWrap.style.display = "";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeBtn.addEventListener("click", function(){
+      currentAnnounceImage = null;
+      input.value = "";
+      previewWrap.style.display = "none";
+    });
+  }
+  wireAnnounceImageInput();
+
   function readAnnounceForm(){
     return {
       text: document.getElementById("announceText").value.trim(),
       link: document.getElementById("announceLink").value.trim(),
+      image: currentAnnounceImage,
       active: document.getElementById("announceActive").checked,
       updatedAt: new Date().toISOString(),
     };
@@ -675,6 +719,11 @@
     document.getElementById("announceText").value = data.text || "";
     document.getElementById("announceLink").value = data.link || "";
     document.getElementById("announceActive").checked = !!data.active;
+    currentAnnounceImage = data.image || null;
+    var preview = document.getElementById("announceImagePreview");
+    var previewWrap = document.getElementById("announceImagePreviewWrap");
+    if (currentAnnounceImage) { preview.src = currentAnnounceImage; previewWrap.style.display = ""; }
+    else { previewWrap.style.display = "none"; }
   }
 
   init();
