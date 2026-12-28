@@ -70,9 +70,21 @@
       if (!data || !data.active || !data.text) return;
       var dismissKey = 'dc_offer_dismissed_' + (data.updatedAt || data.text);
       try { if (localStorage.getItem(dismissKey)) return; } catch (e) {}
-      textEl.textContent = data.text;
-      if (data.link) { linkEl.href = data.link; linkEl.style.display = ''; }
-      if (data.image && imageEl) { imageEl.src = data.image; imageEl.style.display = ''; }
+      if (data.image && imageEl) {
+        imageEl.src = data.image;
+        imageEl.alt = data.text;
+        imageEl.style.display = '';
+        box.classList.add('has-full-image');
+        textEl.style.display = 'none';
+        linkEl.style.display = 'none';
+        if (data.link) {
+          imageEl.style.cursor = 'pointer';
+          imageEl.addEventListener('click', function(){ window.location.href = data.link; });
+        }
+      } else {
+        textEl.textContent = data.text;
+        if (data.link) { linkEl.href = data.link; linkEl.style.display = ''; }
+      }
       box.style.display = '';
       if (closeBtn) closeBtn.addEventListener('click', function(){
         box.style.display = 'none';

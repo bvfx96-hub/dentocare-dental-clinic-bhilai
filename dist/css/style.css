@@ -56,9 +56,13 @@ li{margin-bottom:.4em;}
 .offer-banner-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;}
 .offer-banner-link{color:#fff;text-decoration:underline;font-weight:700;white-space:nowrap;}
 .offer-banner-image{height:22px;width:auto;border-radius:4px;display:block;}
-.offer-banner-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;padding:6px;opacity:.8;}
+.offer-banner-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;padding:6px;opacity:.8;z-index:2;}
 .offer-banner-close:hover{opacity:1;}
 @media (max-width:600px){.offer-banner{padding:9px 38px;font-size:.78rem;}}
+.offer-banner.has-full-image{padding:0;background:none;}
+.offer-banner.has-full-image .offer-banner-inner{display:block;}
+.offer-banner.has-full-image .offer-banner-image{height:auto;width:100%;max-height:150px;object-fit:cover;border-radius:0;}
+.offer-banner.has-full-image .offer-banner-close{background:rgba(0,0,0,.35);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;opacity:1;}
 
 /* Header */
 .site-header{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);}

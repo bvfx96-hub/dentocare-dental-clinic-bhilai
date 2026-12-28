@@ -125,13 +125,14 @@
     <div class="admin-panel" id="panel-announcement">
       <div class="form-card" style="max-width:560px;">
         <h3>Top Offer Banner</h3>
-        <p class="footer-note" style="color:var(--ink-500);">Shows as a thin strip above the header on every page, e.g. for a festive offer or a timing change. Leave it off when there is nothing to announce.</p>
+        <p class="footer-note" style="color:var(--ink-500);">Shows as a strip just below the header on every page, e.g. for a festive offer or a timing change. Leave it off when there is nothing to announce.</p>
         <div class="field"><label for="announceText">Banner text</label><textarea id="announceText" rows="2" maxlength="200" placeholder="e.g. Diwali Offer: 10% off on clear aligners, book before 15th Nov"></textarea></div>
         <div class="field"><label for="announceLink">Link (optional, e.g. ../braces-aligners-bhilai/)</label><input id="announceLink" type="text" placeholder="optional"></div>
-        <div class="field"><label for="announceImage">Icon/Image (optional, under 500 KB)</label>
+        <div class="field"><label for="announceImage">Banner image (optional, under 500 KB)</label>
+          <p class="footer-note" style="color:var(--ink-500);margin:2px 0 8px;">If you add an image, it is shown full-width in place of the text above. Best size: a wide image, about 1200&times;240px (5:1), under 500 KB.</p>
           <input id="announceImage" type="file" accept="image/*">
           <div id="announceImagePreviewWrap" style="margin-top:10px;display:none;">
-            <img id="announceImagePreview" style="max-height:48px;border-radius:8px;display:block;">
+            <img id="announceImagePreview" style="max-width:100%;max-height:90px;border-radius:8px;display:block;">
             <button class="btn btn-outline btn-sm" id="removeAnnounceImageBtn" type="button" style="margin-top:8px;">Remove image</button>
           </div>
           <p id="announceImageMsg" class="footer-note" style="color:var(--pink-600);margin-top:6px;"></p>
