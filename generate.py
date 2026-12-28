@@ -1145,8 +1145,8 @@ def appointment_form_html(rp, intro_text):
   <h3>Book Your Appointment</h3>
   <p style="font-size:.88rem;">%(intro)s This opens WhatsApp with your details pre-filled &mdash; nothing is sent until you tap Send in WhatsApp.</p>
   <form data-wa-form data-wa-phone="%(wa)s" data-wa-intro="Hello Dentocare, I would like to book an appointment.">
-    <div class="field"><label for="aname">Full Name</label><input id="aname" type="text" data-wa-field="Name" required></div>
-    <div class="field"><label for="aphone">Phone Number</label><input id="aphone" type="tel" data-wa-field="Phone" required></div>
+    <div class="field"><label for="aname">Full Name</label><input id="aname" type="text" data-wa-field="Name" minlength="2" maxlength="60" pattern="^(?=.*[A-Za-z\u0900-\u097F]).{2,60}$" title="Please enter your name (at least 2 letters)" required></div>
+    <div class="field"><label for="aphone">Phone Number</label><input id="aphone" type="tel" inputmode="numeric" data-wa-field="Phone" pattern="^(\+?91[\-\s]?)?[6-9][0-9]{9}$" title="Please enter a valid 10-digit Indian mobile number" required></div>
     <div class="field"><label for="aage">Patient Age (optional, for kids&rsquo; appointments)</label><input id="aage" type="text" data-wa-field="Age" placeholder="e.g. 7 years"></div>
     <div class="field"><label for="aservice">Treatment Needed</label>
       <select id="aservice" data-wa-field="Treatment">
@@ -1386,21 +1386,41 @@ def gen_blog():
     if (id && postsCache[id]) showSinglePost(id); else showList();
   });
 
+  function afterPostsLoaded(count){
+    if (count) moreSec.style.display = '';
+    var id = location.hash.replace('#', '');
+    if (id) showSinglePost(id);
+  }
+
   (async function(){
+    // Claude artifact link: posts written via the owner's admin panel there.
     try {
-      if (!window.claude || !window.claude.use) return;
-      var db = await window.claude.use('db');
-      if (!db) return;
-      var snap = await db.collection('blogPosts').where('status', '==', 'published').orderBy('date', 'desc').get();
-      snap.docs.forEach(function(doc){
-        var post = doc.data();
-        postsCache[doc.id] = post;
-        grid.appendChild(renderCard(doc.id, post));
+      if (window.claude && window.claude.use) {
+        var db = await window.claude.use('db');
+        if (db) {
+          var snap = await db.collection('blogPosts').where('status', '==', 'published').orderBy('date', 'desc').get();
+          snap.docs.forEach(function(doc){
+            var post = doc.data();
+            postsCache[doc.id] = post;
+            grid.appendChild(renderCard(doc.id, post));
+          });
+          afterPostsLoaded(snap.docs.length);
+          return;
+        }
+      }
+    } catch (e) { /* fall through to the self-hosted API below */ }
+
+    // Self-hosted (Vercel) copy: posts written via the password-gated admin panel.
+    try {
+      var r = await fetch('/api/posts');
+      if (!r.ok) return;
+      var data = await r.json();
+      (data.posts || []).forEach(function(post){
+        postsCache[post.slug] = post;
+        grid.appendChild(renderCard(post.slug, post));
       });
-      if (snap.docs.length) moreSec.style.display = '';
-      var id = location.hash.replace('#', '');
-      if (id) showSinglePost(id);
-    } catch (e) { /* db unavailable for this viewer -- static posts above still show */ }
+      afterPostsLoaded((data.posts || []).length);
+    } catch (e) { /* API unavailable for this viewer -- static posts above still show */ }
   })();
 })();
 </script>""" % (breadcrumb_html([("Home", ""), ("Blog", "")], rp), cards)

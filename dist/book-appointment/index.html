@@ -71,8 +71,8 @@
   <h3>Book Your Appointment</h3>
   <p style="font-size:.88rem;">Prefer to book online? This opens WhatsApp with your details pre-filled &mdash; nothing is sent until you tap Send in WhatsApp.</p>
   <form data-wa-form data-wa-phone="917000875600" data-wa-intro="Hello Dentocare, I would like to book an appointment.">
-    <div class="field"><label for="aname">Full Name</label><input id="aname" type="text" data-wa-field="Name" required></div>
-    <div class="field"><label for="aphone">Phone Number</label><input id="aphone" type="tel" data-wa-field="Phone" required></div>
+    <div class="field"><label for="aname">Full Name</label><input id="aname" type="text" data-wa-field="Name" minlength="2" maxlength="60" pattern="^(?=.*[A-Za-zऀ-ॿ]).{2,60}$" title="Please enter your name (at least 2 letters)" required></div>
+    <div class="field"><label for="aphone">Phone Number</label><input id="aphone" type="tel" inputmode="numeric" data-wa-field="Phone" pattern="^(\+?91[\-\s]?)?[6-9][0-9]{9}$" title="Please enter a valid 10-digit Indian mobile number" required></div>
     <div class="field"><label for="aage">Patient Age (optional, for kids&rsquo; appointments)</label><input id="aage" type="text" data-wa-field="Age" placeholder="e.g. 7 years"></div>
     <div class="field"><label for="aservice">Treatment Needed</label>
       <select id="aservice" data-wa-field="Treatment">
