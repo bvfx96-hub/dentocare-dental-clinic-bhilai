@@ -7,12 +7,12 @@ DOCTORS = [
         "name": "Dr. Shashank Katiyar",
         "qualification": "BDS, MDS (Orthodontics &amp; Dentofacial Orthopaedics)",
         "role": "Orthodontist &amp; Co-founder",
-        "experience": "15+ years",
+        "experience": "12+ years",
         "reg_no": "CGDC/17/PG/265",
         "icon": "fa-tooth",
         "photo": "dr-shashank-portrait.webp",
         "bio": (
-            "Dr. Shashank Katiyar is a BDS, MDS-qualified Orthodontist with 15+ years of experience, and "
+            "Dr. Shashank Katiyar is a BDS, MDS-qualified Orthodontist with 12+ years of experience, and "
             "the co-founder of Dentocare Dental Clinic in Junwani, Bhilai. His practice focuses on braces, "
             "clear (invisible) aligners and correcting bite and jaw alignment issues in children and adults. "
             "He also runs orthodontic OPD consultations across several towns in Chhattisgarh so that patients "
