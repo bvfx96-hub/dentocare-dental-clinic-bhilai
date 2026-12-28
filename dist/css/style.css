@@ -324,7 +324,7 @@ section{padding:56px 0;}
 .dc-slider{
   --teal:#16707F; --teal-dark:#0E5C62; --pink:#D9668C; --pink-soft:#FCE8F0;
   --dark:#1E3A40; --muted:#3D5A62; --gold:#D2A93A; --light:#EAF6F7;
-  position:relative;width:100%;aspect-ratio:5/2;overflow:hidden;background:#fff;
+  position:relative;width:100%;aspect-ratio:10/3;overflow:hidden;background:#fff;
   font-family:'Montserrat','Mukta',sans-serif;
 }
 .dc-slider .hi{font-family:'Mukta',sans-serif}
